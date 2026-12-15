@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - `codex-core`: positions and the spoiler rule, entities with names revealed over time, facts with supersession,
@@ -19,3 +21,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Reversed memberships ("a class is a member of a character") are flipped.
 - Rank values such as "first" are stored as values, not power stages.
 - Names ending in Academy, Sect, Realm, City and similar are never filed as characters.
+
+[Unreleased]: https://github.com/Nitesh000/Codex-for-folio/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Nitesh000/Codex-for-folio/releases/tag/v0.1.0

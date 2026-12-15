@@ -41,7 +41,7 @@ Never commit book files or stores made from copyrighted books (`*.epub` and `*.c
 ## Releasing
 
 1. Update `CHANGELOG.md`.
-2. Tag: `git tag v0.2.0 && git push origin v0.2.0`.
+2. Tag (`git tag v0.2.0 && git push origin v0.2.0`) or run the Release workflow from the Actions tab with the version.
 
 The release workflow builds, publishes `codex-core` and `codex-epub` to GitHub Packages and creates a GitHub
 release with the CLI zip. JitPack builds tags on demand.
