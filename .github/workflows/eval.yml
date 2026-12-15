@@ -153,7 +153,7 @@ jobs:
               -out "out/shard-${{ matrix.range.from }}.enc" -pass env:EVAL_KEY
           fi
           rm -f "$RUNNER_TEMP/book.epub"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: shard-${{ matrix.range.from }}
@@ -237,7 +237,7 @@ jobs:
           tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/result.tgz" book.codex.json report.md
           openssl enc -aes-256-cbc -pbkdf2 -salt -in "$RUNNER_TEMP/result.tgz" -out out/result.tgz.enc -pass env:EVAL_KEY
           rm -f "$RUNNER_TEMP/book.epub"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: result
           path: out/result.tgz.enc
