@@ -109,9 +109,10 @@ public class ChapterIngestor(
         if (!Names.isUsable(written)) return
         val category = EntityCategory.parse(e.category)
         val name = (if (category == EntityCategory.CHARACTER) resolveShortName(written, surnames) else written) ?: return
-        val aliases = (e.aliases.map(::normalize) + Names.clean(e.name) + written)
-            .filter { Names.isUsable(it) && Names.key(it) != Names.key(name) }
-            .distinctBy(Names::key)
+        val aliases =
+            (e.aliases.map(::normalize) + Names.clean(e.name) + written)
+                .filter { Names.isUsable(it) && Names.key(it) != Names.key(name) }
+                .distinctBy(Names::key)
         // The name (or an alias) must actually occur in the chapter. This drops names the model invented or
         // echoed from the prompt, and anchors the first appearance to real text.
         val mentioned = (listOf(name) + aliases).filter { mentions.first(it) != null }
@@ -175,12 +176,13 @@ public class ChapterIngestor(
         val guessedKind = if (f.isLink) linkKind(label, sourceCategory, null) else FactKind.parse(f.kind)
         val existing = resolve(target, targetCategory(guessedKind, label, sourceCategory))
         if (existing == null && mentions.first(target) == null) return false
-        val targetId = existing ?: create(
-            target,
-            targetCategory(guessedKind, label, sourceCategory),
-            null,
-            Position(chapter.index, mentions.first(target)!!),
-        )
+        val targetId =
+            existing ?: create(
+                target,
+                targetCategory(guessedKind, label, sourceCategory),
+                null,
+                Position(chapter.index, mentions.first(target)!!),
+            )
         val targetCategory = entities.getValue(targetId).category
         val kind = if (f.isLink) linkKind(label, sourceCategory, targetCategory) else guessedKind
         if (kind == FactKind.IDENTITY) {
@@ -233,21 +235,68 @@ public class ChapterIngestor(
         fun has(vararg words: String) = words.any { it in label }
         val sourceIsPlace = source == EntityCategory.PLACE || source == EntityCategory.GROUP
         return when {
-            has("same as", "alias", "also known", "identity", "real name") -> FactKind.IDENTITY
-            has("rank", "realm", "stage", "level", "cultivation", "tier") -> FactKind.RANK
-            has("from", "born", "origin", "hometown", "native") -> FactKind.ORIGIN
-            has("part of", "inside", "within", "region of", "under") && sourceIsPlace -> FactKind.PART_OF
-            has("located", "lives", "live in", "stays", "currently", "located in") || label == "in" || label == "at" ->
+            has("same as", "alias", "also known", "identity", "real name") -> {
+                FactKind.IDENTITY
+            }
+
+            has("rank", "realm", "stage", "level", "cultivation", "tier") -> {
+                FactKind.RANK
+            }
+
+            has("from", "born", "origin", "hometown", "native") -> {
+                FactKind.ORIGIN
+            }
+
+            has("part of", "inside", "within", "region of", "under") && sourceIsPlace -> {
+                FactKind.PART_OF
+            }
+
+            has("located", "lives", "live in", "stays", "currently", "located in") || label == "in" || label == "at" -> {
                 if (sourceIsPlace) FactKind.PART_OF else FactKind.LOCATION
-            has("uses", "use", "knows", "practi", "wield", "learn", "own", "cultivates", "masters") -> FactKind.ABILITY
-            target == EntityCategory.CHARACTER -> FactKind.RELATIONSHIP
-            target == EntityCategory.GROUP -> if (source == EntityCategory.GROUP) FactKind.PART_OF else FactKind.AFFILIATION
-            target == EntityCategory.PLACE -> if (sourceIsPlace) FactKind.PART_OF else FactKind.LOCATION
-            target == EntityCategory.POWER_STAGE -> FactKind.RANK
-            target == EntityCategory.TECHNIQUE || target == EntityCategory.ITEM -> FactKind.ABILITY
-            has("member", "joined", "serves", "works for", "belongs", "head of", "leader of", "elder of", "student of the", "disciple of the") ->
+            }
+
+            has("uses", "use", "knows", "practi", "wield", "learn", "own", "cultivates", "masters") -> {
+                FactKind.ABILITY
+            }
+
+            target == EntityCategory.CHARACTER -> {
+                FactKind.RELATIONSHIP
+            }
+
+            target == EntityCategory.GROUP -> {
+                if (source == EntityCategory.GROUP) FactKind.PART_OF else FactKind.AFFILIATION
+            }
+
+            target == EntityCategory.PLACE -> {
+                if (sourceIsPlace) FactKind.PART_OF else FactKind.LOCATION
+            }
+
+            target == EntityCategory.POWER_STAGE -> {
+                FactKind.RANK
+            }
+
+            target == EntityCategory.TECHNIQUE || target == EntityCategory.ITEM -> {
+                FactKind.ABILITY
+            }
+
+            has(
+                "member",
+                "joined",
+                "serves",
+                "works for",
+                "belongs",
+                "head of",
+                "leader of",
+                "elder of",
+                "student of the",
+                "disciple of the",
+            ) -> {
                 FactKind.AFFILIATION
-            else -> FactKind.RELATIONSHIP
+            }
+
+            else -> {
+                FactKind.RELATIONSHIP
+            }
         }
     }
 

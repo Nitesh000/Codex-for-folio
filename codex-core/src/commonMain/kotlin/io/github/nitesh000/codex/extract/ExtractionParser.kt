@@ -32,9 +32,10 @@ public object ExtractionParser {
     private fun entity(o: JsonObject): ExtractedEntity? {
         val name = o.string("name", "title") ?: return null
         val facts = (o.field("facts", "info", "details") as? JsonArray)?.mapNotNull(::fact).orEmpty()
-        val links = (o.field("links", "relations", "connections") as? JsonArray)
-            ?.mapNotNull { (it as? JsonObject)?.let(::link) }
-            .orEmpty()
+        val links =
+            (o.field("links", "relations", "connections") as? JsonArray)
+                ?.mapNotNull { (it as? JsonObject)?.let(::link) }
+                .orEmpty()
         val aliases =
             when (val a = o.field("aliases", "alias", "other_names")) {
                 is JsonArray -> a.mapNotNull { (it as? JsonPrimitive)?.contentOrNull() }

@@ -55,7 +55,11 @@ public object Prompts {
                 if (!chapterTitle.isNullOrBlank()) append(" from \"").append(chapterTitle.trim()).append('"')
                 append(":\n")
                 chunk.paragraphs.forEachIndexed { i, p ->
-                    append('[').append(chunk.firstParagraph + i).append("] ").append(p.trim()).append('\n')
+                    append('[')
+                        .append(chunk.firstParagraph + i)
+                        .append("] ")
+                        .append(p.trim())
+                        .append('\n')
                 }
                 append("\nAnswer:")
             }
