@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Codex">
+  <rect width="512" height="512" rx="112" fill="#2B2147"/>
+  <g id="mark" transform="translate(-20 0)">
+  <!-- book cover -->
+  <rect x="132" y="92" width="268" height="328" rx="26" fill="#F5EFE3"/>
+  <!-- spine band -->
+  <rect x="132" y="92" width="46" height="328" rx="20" fill="#D9CDB6"/>
+  <rect x="160" y="92" width="18" height="328" fill="#D9CDB6"/>
+  <!-- knowledge graph -->
+  <g stroke="#2B2147" stroke-width="12" stroke-linecap="round">
+    <path d="M232 318 L292 206 L356 290 Z" fill="none"/>
+  </g>
+  <circle cx="292" cy="206" r="30" fill="#E8A33D"/>
+  <circle cx="232" cy="318" r="24" fill="#2B2147"/>
+  <circle cx="356" cy="290" r="24" fill="#2B2147"/>
+  <!-- page edge -->
+  <path d="M400 132 L412 132 Q420 132 420 140 L420 396 Q420 404 412 404 L400 404" fill="none" stroke="#D9CDB6" stroke-width="10"/>
+  </g>
+</svg>

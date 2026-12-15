@@ -1,4 +1,14 @@
-# Codex
+<p align="center">
+  <img src="branding/codex-logo.svg" width="120" alt="Codex logo">
+</p>
+
+<h1 align="center">Codex</h1>
+
+<p align="center">
+  <a href="https://github.com/Nitesh000/Codex-for-folio/actions/workflows/ci.yml"><img src="https://github.com/Nitesh000/Codex-for-folio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://jitpack.io/#Nitesh000/Codex-for-folio"><img src="https://jitpack.io/v/Nitesh000/Codex-for-folio.svg" alt="JitPack"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License"></a>
+</p>
 
 **A spoiler-free knowledge engine for novels.** Codex reads a book with a small local language model and builds
 a fandom-style wiki of its characters, places, groups, power systems, techniques and items. Every fact is tagged
@@ -55,7 +65,8 @@ val hits  = codex.lookup(book.bookId, "Lin Feng's", Position(201, 40)) // tap / 
 ```
 
 `LlmEngine` is one suspend function, so it can wrap llama.cpp, MediaPipe / LiteRT-LM, or an HTTP server.
-Recommended models: Qwen 2.5 3B Instruct or Gemma 2B class, 4k context, quantised (Q4).
+Recommended models: Qwen3 4B Instruct 2507 or Qwen3 1.7B (Apache-2.0), 4k context, quantised (Q4_K_M).
+Check a model's licence before shipping it: Qwen2.5 3B, for example, is non-commercial.
 
 ### Gradle
 
@@ -69,7 +80,7 @@ dependencies { implementation("com.github.Nitesh000.Codex-for-folio:codex-core:<
 ## Try it on a book
 
 ```bash
-# any OpenAI-compatible server, e.g. llama.cpp: llama-server -m qwen2.5-3b-instruct-q4_k_m.gguf -c 4096
+# any OpenAI-compatible server, e.g. llama.cpp: llama-server -m Qwen3-4B-Instruct-2507-Q4_K_M.gguf -c 4096
 ./gradlew :codex-cli:installDist
 codex-cli/build/install/codex/bin/codex chapters --epub book.epub
 codex-cli/build/install/codex/bin/codex process  --epub book.epub --store book.codex.json \
@@ -78,16 +89,13 @@ codex-cli/build/install/codex/bin/codex report   --epub book.epub --store book.c
     --at-title "Chapter 30" --out report.md
 ```
 
-## Development
+## Documentation
 
-```bash
-./gradlew spotlessApply build   # format, lint, API check, tests
-./gradlew apiDump               # after an intended public API change
-```
+- [Docs home](docs/wiki/Home.md): concepts, the spoiler model, extraction, stores, integration, evaluation
+- [DEVELOPMENT.md](DEVELOPMENT.md): building, testing, releasing
+- [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md),
+  [CHANGELOG.md](CHANGELOG.md)
 
-Pull requests run formatting, binary-API compatibility and tests; PR titles follow
-[Conventional Commits](https://www.conventionalcommits.org). Tags `v*` publish a release.
+## Licence
 
-## License
-
-[Apache License 2.0](LICENSE).
+Copyright 2026 Nitesh000. Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
