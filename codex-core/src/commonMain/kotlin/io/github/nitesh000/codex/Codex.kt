@@ -93,6 +93,9 @@ public class Codex(
 
     // ---- processing ---------------------------------------------------------------------------------------
 
+    /** How many passages (model calls) [chapter] is read in. */
+    public fun passagesIn(chapter: ChapterText): Int = Chunker.chunk(chapter, config.chunkChars(llm?.contextTokens ?: 4096)).size
+
     /**
      * Extracts and stores everything [chapter] reveals. A chapter that was already processed is skipped unless
      * [force] is set, so nothing is ever processed twice. Returns `false` if it was skipped.
