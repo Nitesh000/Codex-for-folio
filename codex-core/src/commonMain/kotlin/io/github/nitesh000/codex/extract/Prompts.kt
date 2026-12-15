@@ -10,7 +10,10 @@ import io.github.nitesh000.codex.llm.LlmRequest
 public object Prompts {
     public const val VERSION: Int = 4
 
-    public val EXTRACTION_SYSTEM: String =
+    public val EXTRACTION_SYSTEM: String get() = extractionSystem(6)
+
+    /** Extraction instructions allowing up to [maxEntries] entries per passage. */
+    public fun extractionSystem(maxEntries: Int): String =
         """
         You build a spoiler-free wiki for a novel, one passage at a time. Be brief: note only what a reader
         would look up later, and skip the rest.
@@ -29,7 +32,7 @@ public object Prompts {
           "enemy of", "from", "located in", "part of", "rank", "uses", "same as".
         - p: the paragraph number that states it.
         - stages: pairs of power stages when the passage says which one is higher.
-        - Leave out empty lists. At most 6 entries, most important first. Answer with compact JSON on one
+        - Leave out empty lists. At most $maxEntries entries, most important first. Answer with compact JSON on one
           line, nothing else.
         """.trimIndent()
 
@@ -48,6 +51,7 @@ public object Prompts {
         chapterTitle: String?,
         knownNames: List<String>,
         maxOutputTokens: Int,
+        maxEntries: Int = 6,
     ): LlmRequest {
         val prompt =
             buildString {
@@ -68,7 +72,7 @@ public object Prompts {
                 }
                 append("\nAnswer:")
             }
-        return LlmRequest(EXTRACTION_SYSTEM, prompt, maxOutputTokens, temperature = 0f, expectJson = true)
+        return LlmRequest(extractionSystem(maxEntries), prompt, maxOutputTokens, temperature = 0f, expectJson = true)
     }
 
     public val DESCRIPTION_SYSTEM: String =

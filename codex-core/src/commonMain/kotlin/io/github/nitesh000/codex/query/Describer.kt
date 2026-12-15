@@ -48,11 +48,17 @@ public object Describer {
         val (keyFacts, other) = entry.current.partition { it.kind.supersedes }
         keyFacts.sortedBy { order(it.kind) }.forEach { parts += sentence(it.text) }
         other.filter { it.kind != FactKind.STAGE_ORDER }.takeLast(6).forEach { parts += sentence(it.text) }
-        if (entry.background.isNotEmpty()) {
-            parts += "Previously: " + entry.background.takeLast(3).joinToString(" ") { sentence(it.text) }
-        }
-        if (parts.isEmpty()) parts += "${s.name} has been mentioned, but little is known yet."
-        return parts.distinct().joinToString(" ")
+        val now =
+            io.github.nitesh000.codex.text.Facts
+                .distinct(parts.distinct(), s.name)
+        val before =
+            io.github.nitesh000.codex.text.Facts
+                .distinct(entry.background.takeLast(3).map { sentence(it.text) }, s.name)
+                .filter { b -> now.none { it.equals(b, ignoreCase = true) } }
+        val out = now.toMutableList()
+        if (before.isNotEmpty()) out += "Previously: " + before.joinToString(" ")
+        if (out.isEmpty()) out += "${s.name} has been mentioned, but little is known yet."
+        return out.joinToString(" ")
     }
 
     internal fun request(

@@ -153,7 +153,7 @@ public class Codex(
             val jobs =
                 todo.flatMapIndexed { c, ch ->
                     chunksOf[c].map { chunk ->
-                        Job(c, chunk, Prompts.extraction(chunk, ch.title, knownNameHints(known, chunk), outputTokens))
+                        Job(c, chunk, Prompts.extraction(chunk, ch.title, knownNameHints(known, chunk), outputTokens, config.maxEntries))
                     }
                 }
             val results = arrayOfNulls<ExtractionResult>(jobs.size)

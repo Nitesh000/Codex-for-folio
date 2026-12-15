@@ -7,6 +7,7 @@ import io.github.nitesh000.codex.model.Fact
 import io.github.nitesh000.codex.model.FactKind
 import io.github.nitesh000.codex.model.Position
 import io.github.nitesh000.codex.model.TaggedName
+import io.github.nitesh000.codex.text.Facts
 import io.github.nitesh000.codex.text.Hashing
 import io.github.nitesh000.codex.text.NameMatcher
 import io.github.nitesh000.codex.text.Names
@@ -198,7 +199,7 @@ public class ChapterIngestor(
         // Ranks are values ("first", "Spirit Stage") unless a stage entity already exists.
         if (guessedKind == FactKind.RANK && (existing == null || entities.getValue(existing).category != EntityCategory.POWER_STAGE)) {
             if (Names.isOrdinal(target) || hint != null || existing != null || mentions.first(target) == null) {
-                addFact(sourceId, at, FactKind.RANK, "$sourceName: $label $target.", null, target)
+                addFact(sourceId, at, FactKind.RANK, "$sourceName's rank: $target.", null, target)
                 return true
             }
         }
@@ -210,11 +211,49 @@ public class ChapterIngestor(
             link(sourceId, targetId, at)
             return true
         }
+        // "From", "in", "member of" only make sense pointing at a place or group, never at a person.
+        if (targetCategory == EntityCategory.CHARACTER && kind in PLACE_KINDS) return false
         val targetName = entities.getValue(targetId).name
-        val text = if (f.isLink || f.text.isBlank()) "$sourceName: $label $targetName." else f.text.trim()
+        val text = if (f.isLink || f.text.isBlank()) linkSentence(sourceName, label, kind, targetName) else f.text.trim()
         addFact(sourceId, at, kind, text, targetId, if (kind == FactKind.RELATIONSHIP) label else null)
         return true
     }
+
+    /** "Tang Qian'er is a member of the Northern Spiritual Academy." rather than "Tang Qian'er: part of ...". */
+    private fun linkSentence(
+        subject: String,
+        label: String,
+        kind: FactKind,
+        target: String,
+    ): String {
+        val rel =
+            label
+                .removePrefix("is ")
+                .removePrefix("a ")
+                .removePrefix("an ")
+                .trim()
+        val verb = rel.substringBefore(' ')
+        val phrase =
+            when {
+                kind == FactKind.AFFILIATION && rel in setOf("part of", "in", "at", "from", "of") -> "is a member of"
+
+                kind == FactKind.ORIGIN -> "is from"
+
+                kind == FactKind.LOCATION && rel.split(' ').size == 1 -> "is in"
+
+                rel in setOf("part of", "in", "at", "from", "inside", "within", "located in", "under") -> "is $rel"
+
+                verb.endsWith("s") && !verb.endsWith("ss") -> rel
+
+                // "uses", "knows", "wields"
+                rel.endsWith(" of") || rel.endsWith(" to") || rel.endsWith(" with") -> "is ${article(rel)} $rel"
+
+                else -> "is $rel"
+            }
+        return "$subject $phrase $target."
+    }
+
+    private fun article(word: String) = if (word.first().lowercaseChar() in "aeiou") "an" else "a"
 
     private fun EntityCategory.isCollective() = this == EntityCategory.GROUP || this == EntityCategory.PLACE
 
@@ -232,6 +271,8 @@ public class ChapterIngestor(
         // A sentence copied from the passage that doesn't even name the subject is almost always noise.
         val key = Names.key(text)
         val nameKey = Names.key(name)
+        // "Tang Qian'er is Tang Qian'er." says nothing.
+        if (Facts.contentWords(text, name).isEmpty()) return null
         val firstWord = nameKey.substringBefore(' ')
         if (!key.contains(firstWord) && chunk.paragraphs.any { Names.key(it).contains(key) }) return null
         return text
@@ -495,6 +536,7 @@ public class ChapterIngestor(
     }
 
     private companion object {
+        val PLACE_KINDS = setOf(FactKind.ORIGIN, FactKind.LOCATION, FactKind.PART_OF, FactKind.AFFILIATION)
         const val MAX_FACTS_PER_ENTITY_PER_CHUNK = 6
         const val MAX_FACT_CHARS = 240
     }

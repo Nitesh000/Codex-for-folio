@@ -74,6 +74,53 @@ class IngestorTest {
     }
 
     @Test
+    fun linksReadAsSentencesAndNonsenseIsDropped() {
+        val ch =
+            chapter(
+                0,
+                "Tang Qian\u2019Er of the Northern Spiritual Academy walked over to Brother Mu.",
+                "Tang Qian'er smiled at Brother Mu.",
+            )
+        val r =
+            run(
+                ChapterIngestor(emptyList()),
+                ch,
+                ExtractedEntity("Brother Mu", "character", null, emptyList(), emptyList()),
+                ExtractedEntity(
+                    "Tang Qian'er",
+                    "character",
+                    "student",
+                    emptyList(),
+                    listOf(
+                        ExtractedFact(0, "part of", "", "Northern Spiritual Academy", isLink = true),
+                        ExtractedFact(1, "from", "", "Brother Mu", isLink = true),
+                        ExtractedFact(0, "description", "Tang Qian\u2019Er is Tang Qian\u2019Er.", null),
+                    ),
+                ),
+            )
+        val texts = r.facts.filter { it.entityId == "tang-qianer" }.map { it.text }
+        assertEquals(listOf("Tang Qian'er is a member of Northern Spiritual Academy."), texts)
+    }
+
+    @Test
+    fun templateSaysEachThingOnce() {
+        val text =
+            io.github.nitesh000.codex.text.Facts.distinct(
+                listOf(
+                    "Tang Qian'er is a student.",
+                    "Tang Qian'er is a student of the Northern Spiritual Academy.",
+                    "Tang Qian'er is a member of Northern Spiritual Academy.",
+                    "Tang Qian'er has a bouncing black ponytail.",
+                ),
+                "Tang Qian'er",
+            )
+        assertEquals(
+            listOf("Tang Qian'er is a student of the Northern Spiritual Academy.", "Tang Qian'er has a bouncing black ponytail."),
+            text,
+        )
+    }
+
+    @Test
     fun duplicateFactsKeepTheEarliestPosition() {
         val ch = chapter(0, "Han is tall.", "Han is tall, again.")
         val r =
