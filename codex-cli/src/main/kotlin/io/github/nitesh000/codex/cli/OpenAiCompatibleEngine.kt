@@ -29,6 +29,8 @@ class OpenAiCompatibleEngine(
     private val model: String,
     override val contextTokens: Int,
     private val jsonMode: Boolean = true,
+    /** When set, every prompt and answer is written here for inspection. */
+    private val dumpDir: java.io.File? = null,
 ) : LlmEngine {
     private val url = URI(baseUrl.trimEnd('/') + "/chat/completions")
     private val client =
@@ -81,15 +83,23 @@ class OpenAiCompatibleEngine(
                     check(res.statusCode() == 200) { "HTTP ${res.statusCode()}: ${res.body().take(300)}" }
                     val json = Json.parseToJsonElement(res.body()).jsonObject
                     calls++
+                    val answer =
+                        json["choices"]!!
+                            .jsonArray[0]
+                            .jsonObject["message"]!!
+                            .jsonObject["content"]!!
+                            .jsonPrimitive.content
+                    dumpDir?.let { d ->
+                        d.mkdirs()
+                        java.io.File(d, "call-%04d.txt".format(calls)).writeText(
+                            "=== SYSTEM\n${request.system.orEmpty()}\n=== PROMPT\n${request.prompt}\n=== ANSWER\n$answer\n",
+                        )
+                    }
                     json["usage"]?.jsonObject?.let { u ->
                         promptTokens += u["prompt_tokens"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0
                         completionTokens += u["completion_tokens"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0
                     }
-                    return@withContext json["choices"]!!
-                        .jsonArray[0]
-                        .jsonObject["message"]!!
-                        .jsonObject["content"]!!
-                        .jsonPrimitive.content
+                    return@withContext answer
                 } catch (e: Exception) {
                     lastError = e
                     System.err.println("model call failed (attempt ${attempt + 1}): ${e.message}")

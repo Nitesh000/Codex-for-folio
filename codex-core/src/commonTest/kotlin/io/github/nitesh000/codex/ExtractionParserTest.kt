@@ -75,4 +75,13 @@ class ExtractionParserTest {
         val r = ExtractionParser.parse("""{"entities":[{"name":"The {Hidden} One","facts":[]}]} trailing }""")
         assertEquals("The {Hidden} One", r.entities.single().name)
     }
+
+    @Test
+    fun thinkingBlockIsIgnored() {
+        val r =
+            ExtractionParser.parse(
+                "<think>Maybe {\"entities\": []} or not.</think>\n{\"entities\":[{\"name\":\"Lin Feng\",\"category\":\"character\"}]}",
+            )
+        assertEquals(listOf("Lin Feng"), r.entities.map { it.name })
+    }
 }

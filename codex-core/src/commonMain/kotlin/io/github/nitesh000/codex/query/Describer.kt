@@ -1,5 +1,6 @@
 package io.github.nitesh000.codex.query
 
+import io.github.nitesh000.codex.extract.ExtractionParser
 import io.github.nitesh000.codex.extract.Prompts
 import io.github.nitesh000.codex.llm.LlmEngine
 import io.github.nitesh000.codex.llm.LlmRequest
@@ -95,7 +96,7 @@ public object Describer {
 
     /** Strips preambles and formatting that small models add despite instructions. */
     internal fun clean(raw: String): String? {
-        var text = raw.trim()
+        var text = ExtractionParser.stripThinking(raw).trim()
         text = text.removePrefix("```").removeSuffix("```").trim()
         val preamble = Regex("^(sure|here is|here's|okay|ok)[^\\n:]*:\\s*", RegexOption.IGNORE_CASE)
         text = text.replace(preamble, "")

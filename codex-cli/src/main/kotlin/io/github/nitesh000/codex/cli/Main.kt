@@ -18,7 +18,7 @@ Commands:
   chapters --epub FILE                         List chapters (spine index, title, paragraph count)
   scan     --epub FILE --chapter N             Cheap model-free name scan of one chapter
   process  --epub FILE --store FILE --endpoint URL [--model NAME] [--context 4096]
-           [--from N] [--to N] [--no-json-mode]
+           [--from N] [--to N] [--no-json-mode] [--dump DIR]
                                                Extract chapters N..M (spine indices) into the store.
                                                The store is saved after every chapter, so it can resume.
   merge    --out FILE STORE...                 Merge stores from parallel shards
@@ -112,7 +112,14 @@ private const val BOOK_ID = "book"
 
 private suspend fun process(o: Options) {
     val storeFile = File(o.require("store"))
-    val engine = OpenAiCompatibleEngine(o.require("endpoint"), o["model"] ?: "local", o.int("context", 4096), o["no-json-mode"] == null)
+    val engine =
+        OpenAiCompatibleEngine(
+            o.require("endpoint"),
+            o["model"] ?: "local",
+            o.int("context", 4096),
+            o["no-json-mode"] == null,
+            o["dump"]?.let(::File),
+        )
     val store = loadStore(storeFile, BOOK_ID)
     val codex = Codex(store, engine, CodexConfig())
     EpubBook(File(o.require("epub"))).use { book ->

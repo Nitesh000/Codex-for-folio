@@ -105,8 +105,14 @@ public object ExtractionParser {
     // ---- JSON recovery ------------------------------------------------------------------------------------
 
     private fun parseRoot(raw: String): JsonObject? {
-        val candidate = extractJsonObject(raw) ?: return null
+        val candidate = extractJsonObject(stripThinking(raw)) ?: return null
         return runCatching { json.parseToJsonElement(candidate) as? JsonObject }.getOrNull()
+    }
+
+    /** Removes the reasoning block that "thinking" models (Qwen3, DeepSeek R1) write before the answer. */
+    internal fun stripThinking(raw: String): String {
+        val end = raw.lastIndexOf("</think>")
+        return if (end >= 0) raw.substring(end + "</think>".length) else raw.replace(Regex("^\\s*<think>[\\s\\S]*$"), "")
     }
 
     /**
