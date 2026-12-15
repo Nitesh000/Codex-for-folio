@@ -68,6 +68,12 @@ public data class CodexIndex(
     val techniques: List<EntrySummary>,
     val items: List<EntrySummary>,
     val concepts: List<EntrySummary>,
+    /**
+     * Who belongs to each group, as far as the reader knows: group id to the ids of the characters with a
+     * visible affiliation to it, in the order the reader met them. Lets a browser file characters under
+     * their sect, clan or faction.
+     */
+    val members: Map<String, List<String>> = emptyMap(),
 )
 
 /**
@@ -360,7 +366,18 @@ public class Codex(
 
         fun list(category: EntityCategory) =
             visible.filter { it.category == category }.sortedBy { it.firstAppearance }.map { it.toSummary(at) }
-        val structural = store.factsOfKinds(bookId, setOf(FactKind.PART_OF, FactKind.STAGE_ORDER), at)
+        val structural = store.factsOfKinds(bookId, setOf(FactKind.PART_OF, FactKind.STAGE_ORDER, FactKind.AFFILIATION), at)
+        val byId = visible.associateBy { it.id }
+        val members =
+            structural
+                .asSequence()
+                .filter { it.kind == FactKind.AFFILIATION && it.position <= at }
+                .mapNotNull { f ->
+                    val member = byId[f.entityId]?.takeIf { it.category == EntityCategory.CHARACTER }
+                    val group = f.relatedEntityId?.let { byId[it] }?.takeIf { it.category == EntityCategory.GROUP }
+                    if (member == null || group == null) null else group.id to member
+                }.groupBy({ it.first }, { it.second })
+                .mapValues { (_, people) -> people.distinctBy { it.id }.sortedBy { it.firstAppearance }.map { it.id } }
         return CodexIndex(
             at = at,
             characters = list(EntityCategory.CHARACTER),
@@ -369,6 +386,7 @@ public class Codex(
             techniques = list(EntityCategory.TECHNIQUE),
             items = list(EntityCategory.ITEM),
             concepts = list(EntityCategory.CONCEPT),
+            members = members,
         )
     }
 

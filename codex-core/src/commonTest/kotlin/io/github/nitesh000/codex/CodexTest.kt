@@ -187,6 +187,15 @@ class CodexTest {
         }
 
     @Test
+    fun indexFilesCharactersUnderTheirGroups() =
+        runTest {
+            val (codex, _) = processed()
+            assertEquals(listOf("mo-yan"), codex.index("book", Position(0, 3)).members["azure-cloud-sect"])
+            val later = codex.index("book", Position.endOf(1)).members["azure-cloud-sect"].orEmpty()
+            assertEquals(setOf("mo-yan", "lin-feng"), later.toSet())
+        }
+
+    @Test
     fun descriptionsAreCachedAndGrowFromThePreviousOne() =
         runTest {
             val llm = llm()

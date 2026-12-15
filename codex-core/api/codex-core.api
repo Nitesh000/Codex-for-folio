@@ -9,12 +9,15 @@ public final class io/github/nitesh000/codex/Codex {
 	public final fun index (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun lookup (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun nameMatcher (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun passagesIn (Lio/github/nitesh000/codex/model/ChapterText;)I
 	public final fun pendingChapters (Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun pendingChapters$default (Lio/github/nitesh000/codex/Codex;Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun processAhead (Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;IZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun processAhead$default (Lio/github/nitesh000/codex/Codex;Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;IZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun processChapter (Ljava/lang/String;Lio/github/nitesh000/codex/model/ChapterText;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun processChapter$default (Lio/github/nitesh000/codex/Codex;Ljava/lang/String;Lio/github/nitesh000/codex/model/ChapterText;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun processChapters (Ljava/lang/String;Ljava/util/List;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun processChapters$default (Lio/github/nitesh000/codex/Codex;Ljava/lang/String;Ljava/util/List;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class io/github/nitesh000/codex/CodexConfig {
@@ -39,7 +42,8 @@ public final class io/github/nitesh000/codex/CodexConfig {
 }
 
 public final class io/github/nitesh000/codex/CodexIndex {
-	public fun <init> (Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public fun <init> (Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/nitesh000/codex/model/Position;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Ljava/util/List;
@@ -47,13 +51,15 @@ public final class io/github/nitesh000/codex/CodexIndex {
 	public final fun component5 ()Ljava/util/List;
 	public final fun component6 ()Ljava/util/List;
 	public final fun component7 ()Ljava/util/List;
-	public final fun copy (Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/CodexIndex;
-	public static synthetic fun copy$default (Lio/github/nitesh000/codex/CodexIndex;Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/CodexIndex;
+	public final fun component8 ()Ljava/util/Map;
+	public final fun copy (Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;)Lio/github/nitesh000/codex/CodexIndex;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/CodexIndex;Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lio/github/nitesh000/codex/CodexIndex;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAt ()Lio/github/nitesh000/codex/model/Position;
 	public final fun getCharacters ()Ljava/util/List;
 	public final fun getConcepts ()Ljava/util/List;
 	public final fun getItems ()Ljava/util/List;
+	public final fun getMembers ()Ljava/util/Map;
 	public final fun getPowerSystems ()Ljava/util/List;
 	public final fun getTechniques ()Ljava/util/List;
 	public final fun getWorld ()Ljava/util/List;
@@ -251,7 +257,16 @@ public final class io/github/nitesh000/codex/extract/Prompts {
 
 public abstract interface class io/github/nitesh000/codex/llm/LlmEngine {
 	public abstract fun complete (Lio/github/nitesh000/codex/llm/LlmRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun completeAll (Ljava/util/List;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun completeAll$default (Lio/github/nitesh000/codex/llm/LlmEngine;Ljava/util/List;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun getContextTokens ()I
+	public fun getParallelism ()I
+}
+
+public final class io/github/nitesh000/codex/llm/LlmEngine$DefaultImpls {
+	public static fun completeAll (Lio/github/nitesh000/codex/llm/LlmEngine;Ljava/util/List;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun completeAll$default (Lio/github/nitesh000/codex/llm/LlmEngine;Ljava/util/List;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun getParallelism (Lio/github/nitesh000/codex/llm/LlmEngine;)I
 }
 
 public final class io/github/nitesh000/codex/llm/LlmEngineKt {
