@@ -9,6 +9,8 @@ public final class io/github/nitesh000/codex/Codex {
 	public final fun index (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun lookup (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun nameMatcher (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun notedChapters (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun notes (Ljava/lang/String;ILio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun passagesIn (Lio/github/nitesh000/codex/model/ChapterText;)I
 	public final fun pendingChapters (Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun pendingChapters$default (Lio/github/nitesh000/codex/Codex;Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -65,6 +67,39 @@ public final class io/github/nitesh000/codex/CodexIndex {
 	public final fun getWorld ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/CodexNote {
+	public static final field Companion Lio/github/nitesh000/codex/CodexNote$Companion;
+	public fun <init> (Lio/github/nitesh000/codex/query/EntrySummary;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;)V
+	public final fun component1 ()Lio/github/nitesh000/codex/query/EntrySummary;
+	public final fun component2 ()Lio/github/nitesh000/codex/model/FactKind;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun copy (Lio/github/nitesh000/codex/query/EntrySummary;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;)Lio/github/nitesh000/codex/CodexNote;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/CodexNote;Lio/github/nitesh000/codex/query/EntrySummary;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;ILjava/lang/Object;)Lio/github/nitesh000/codex/CodexNote;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Lio/github/nitesh000/codex/query/EntrySummary;
+	public final fun getKind ()Lio/github/nitesh000/codex/model/FactKind;
+	public final fun getPosition ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/CodexNote$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/CodexNote$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/CodexNote;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/CodexNote;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/CodexNote$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public abstract interface class io/github/nitesh000/codex/ProcessingEvent {
@@ -787,11 +822,16 @@ public abstract interface class io/github/nitesh000/codex/store/CodexStore {
 	public abstract fun entities (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun entity (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun factsFor (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun factsInChapter (Ljava/lang/String;ILio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun factsOfKinds (Ljava/lang/String;Ljava/util/Set;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun factsPointingAt (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun latestDescription (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun processedChapters (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun putDescription (Ljava/lang/String;Lio/github/nitesh000/codex/store/StoredDescription;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nitesh000/codex/store/CodexStore$DefaultImpls {
+	public static fun factsInChapter (Lio/github/nitesh000/codex/store/CodexStore;Ljava/lang/String;ILio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class io/github/nitesh000/codex/store/InMemoryCodexStore : io/github/nitesh000/codex/store/CodexStore {
@@ -802,6 +842,7 @@ public final class io/github/nitesh000/codex/store/InMemoryCodexStore : io/githu
 	public fun entities (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun entity (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun factsFor (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun factsInChapter (Ljava/lang/String;ILio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun factsOfKinds (Ljava/lang/String;Ljava/util/Set;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun factsPointingAt (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun latestDescription (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

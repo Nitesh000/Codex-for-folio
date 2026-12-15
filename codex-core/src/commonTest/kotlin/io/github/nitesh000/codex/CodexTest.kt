@@ -196,6 +196,20 @@ class CodexTest {
         }
 
     @Test
+    fun notesAreTaggedAndStopAtTheReader() =
+        runTest {
+            val (codex, _) = processed()
+            assertTrue(codex.notes("book", 1, Position(0, 3)).isEmpty())
+            val early = codex.notes("book", 0, Position(0, 1))
+            assertTrue(early.isNotEmpty())
+            assertTrue(early.all { it.position <= Position(0, 1) })
+            assertEquals(early.sortedBy { it.position }, early)
+            val whole = codex.notes("book", 0, Position.endOf(0))
+            assertTrue(whole.size > early.size)
+            assertEquals(listOf(0), codex.notedChapters("book", Position(0, 5)))
+        }
+
+    @Test
     fun descriptionsAreCachedAndGrowFromThePreviousOne() =
         runTest {
             val llm = llm()

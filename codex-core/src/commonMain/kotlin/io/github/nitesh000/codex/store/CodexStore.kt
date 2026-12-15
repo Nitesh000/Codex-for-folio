@@ -43,6 +43,21 @@ public interface CodexStore {
         upTo: Position,
     ): List<Fact>
 
+    /**
+     * Every fact noted in [chapter] whose position is `<= upTo`, ordered by position: the raw notes Codex took
+     * while reading that chapter. Database-backed stores should override this with an indexed query.
+     */
+    public suspend fun factsInChapter(
+        bookId: String,
+        chapter: Int,
+        upTo: Position,
+    ): List<Fact> =
+        if (chapter > upTo.chapter) {
+            emptyList()
+        } else {
+            factsOfKinds(bookId, FactKind.entries.toSet(), upTo).filter { it.position.chapter == chapter }.sortedBy { it.position }
+        }
+
     /** Chapter indices that have been fully processed. */
     public suspend fun processedChapters(bookId: String): Set<Int>
 

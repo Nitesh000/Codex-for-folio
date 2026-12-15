@@ -38,6 +38,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 
 /** Progress of background processing. */
 public sealed interface ProcessingEvent {
@@ -74,6 +75,15 @@ public data class CodexIndex(
      * their sect, clan or faction.
      */
     val members: Map<String, List<String>> = emptyMap(),
+)
+
+/** One raw note Codex took while reading: what it noticed, about whom, and exactly where. */
+@Serializable
+public data class CodexNote(
+    val entry: EntrySummary,
+    val kind: FactKind,
+    val text: String,
+    val position: Position,
 )
 
 /**
@@ -389,6 +399,31 @@ public class Codex(
             members = members,
         )
     }
+
+    /**
+     * The raw notes Codex took in [chapter], in reading order, as far as the reader has read ([at]). Shows how
+     * the Codex was built: every line is tagged with the paragraph it came from.
+     */
+    public suspend fun notes(
+        bookId: String,
+        chapter: Int,
+        at: Position,
+    ): List<CodexNote> {
+        if (chapter > at.chapter) return emptyList()
+        val facts = store.factsInChapter(bookId, chapter, at)
+        if (facts.isEmpty()) return emptyList()
+        val byId = store.entities(bookId).filter { it.isVisibleAt(at) }.associateBy { it.id }
+        return facts.mapNotNull { f ->
+            val e = byId[f.entityId] ?: return@mapNotNull null
+            CodexNote(e.toSummary(at), f.kind, f.text, f.position)
+        }
+    }
+
+    /** Chapters (up to [at]) that Codex has finished reading, in order. */
+    public suspend fun notedChapters(
+        bookId: String,
+        at: Position,
+    ): List<Int> = store.processedChapters(bookId).filter { it <= at.chapter }.sorted()
 
     /**
      * Entities whose visible names match [text] (a tapped word, a selection). Exact name matches come first,
