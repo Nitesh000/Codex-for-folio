@@ -98,4 +98,4 @@ codex-cli/build/install/codex/bin/codex report   --epub book.epub --store book.c
 
 ## Licence
 
-Copyright 2026 Nitesh000. Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
+Copyright 2026 Nitesh Kumar Tudu (Nitesh000). Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
