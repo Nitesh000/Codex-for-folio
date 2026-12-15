@@ -6,8 +6,9 @@ import io.github.nitesh000.codex.model.Position
  * Decides which chapters to process next, so the model stays just ahead of the reader instead of processing a
  * whole book up front.
  *
- * Order: the chapter being read, then up to [lookahead] chapters after it, then (if [backfill]) earlier chapters
- * from the most recent backwards, so a reader who opens a book mid-way gets useful recent context first.
+ * With [backfill], every chapter from the start up to [lookahead] chapters past the reader, in story order: an
+ * entry is only as good as the chapters before it, and names learned early help match the later ones. Without
+ * it, only the chapter being read and the [lookahead] after it.
  */
 public class ProcessingPlanner(
     public val lookahead: Int = 2,
@@ -25,8 +26,8 @@ public class ProcessingPlanner(
     ): List<Int> {
         if (chapterCount <= 0 || firstChapter >= chapterCount) return emptyList()
         val current = reader.chapter.coerceIn(firstChapter, chapterCount - 1)
-        val ahead = (current..(current + lookahead).coerceAtMost(chapterCount - 1)).toList()
-        val behind = if (backfill) (current - 1 downTo firstChapter).toList() else emptyList()
-        return (ahead + behind).filter { it !in processed }
+        val last = (current + lookahead).coerceAtMost(chapterCount - 1)
+        val from = if (backfill) firstChapter else current
+        return (from..last).filter { it !in processed }
     }
 }

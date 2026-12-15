@@ -241,11 +241,34 @@ class CodexTest {
         }
 
     @Test
+    fun parallelEngineBuildsTheSameCodex() =
+        runTest {
+            val (_, sequential) = processed()
+            val store = InMemoryCodexStore()
+            val engine = ParallelLlm(llm())
+            val events = mutableListOf<ProcessingEvent>()
+            assertEquals(listOf(0, 1, 2), Codex(store, engine).processAhead(book, Position(0, 0)) { events += it })
+            assertEquals(listOf(2, 1), engine.batches) // two chapters together, then the last one
+            assertEquals(
+                listOf(0, 1, 2),
+                events.filterIsInstance<ProcessingEvent.ChapterDone>().map { it.chapter },
+            )
+            assertEquals(sequential.entities("book").map { it.id }.toSet(), store.entities("book").map { it.id }.toSet())
+            for (e in sequential.entities("book")) {
+                assertEquals(
+                    sequential.factsFor("book", e.id, Position(2, 99)).map { it.text },
+                    store.factsFor("book", e.id, Position(2, 99)).map { it.text },
+                    e.id,
+                )
+            }
+        }
+
+    @Test
     fun processAheadStaysJustAheadOfTheReader() =
         runTest {
             val store = InMemoryCodexStore()
             val codex = Codex(store, llm(), CodexConfig(lookahead = 1))
-            assertEquals(listOf(1, 2, 0), codex.pendingChapters(book, Position(1, 0)))
+            assertEquals(listOf(0, 1, 2), codex.pendingChapters(book, Position(1, 0)))
             assertEquals(listOf(1, 2), codex.processAhead(book, Position(1, 0), backfill = false))
             assertEquals(listOf(0), codex.pendingChapters(book, Position(1, 0)))
         }

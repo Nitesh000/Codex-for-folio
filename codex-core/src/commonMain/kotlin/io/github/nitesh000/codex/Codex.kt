@@ -7,6 +7,7 @@ import io.github.nitesh000.codex.extract.ExtractionParser
 import io.github.nitesh000.codex.extract.ExtractionResult
 import io.github.nitesh000.codex.extract.Prompts
 import io.github.nitesh000.codex.llm.LlmEngine
+import io.github.nitesh000.codex.llm.LlmRequest
 import io.github.nitesh000.codex.model.BookSource
 import io.github.nitesh000.codex.model.ChapterText
 import io.github.nitesh000.codex.model.Entity
@@ -30,8 +31,11 @@ import io.github.nitesh000.codex.store.CodexStore
 import io.github.nitesh000.codex.store.StoredDescription
 import io.github.nitesh000.codex.text.NameMatcher
 import io.github.nitesh000.codex.text.Names
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -98,36 +102,102 @@ public class Codex(
         chapter: ChapterText,
         force: Boolean = false,
         onEvent: (ProcessingEvent) -> Unit = {},
-    ): Boolean {
+    ): Boolean = processChapters(bookId, listOf(chapter), force, onEvent).isNotEmpty()
+
+    /**
+     * Extracts and stores [chapters] (in the order given), handing all their passages to the model at once so an
+     * engine with [LlmEngine.parallelism] above one can read several together. Each chapter is saved as soon as
+     * it and every chapter before it in the list are done. Already processed chapters are skipped unless [force]
+     * is set. Returns the chapters processed.
+     */
+    public suspend fun processChapters(
+        bookId: String,
+        chapters: List<ChapterText>,
+        force: Boolean = false,
+        onEvent: (ProcessingEvent) -> Unit = {},
+    ): List<Int> {
         val model = checkNotNull(llm) { "Codex was created without an LlmEngine; it can only answer queries." }
         return lockFor(bookId).withLock {
-            if (!force && chapter.index in store.processedChapters(bookId)) return@withLock false
-            val existing = store.entities(bookId)
-            val known = NameMatcher(existing.flatMap { e -> e.names.map { it.name to e.id } })
-            val chunks = Chunker.chunk(chapter, config.chunkChars(model.contextTokens))
+            val processed = store.processedChapters(bookId)
+            val todo = chapters.filter { force || it.index !in processed }.distinctBy { it.index }
+            if (todo.isEmpty()) return@withLock emptyList()
+            val known = NameMatcher(store.entities(bookId).flatMap { e -> e.names.map { it.name to e.id } })
+            val chunkChars = config.chunkChars(model.contextTokens)
             val outputTokens = config.outputTokens(model.contextTokens)
-            val results = ArrayList<Pair<Chunk, ExtractionResult>>(chunks.size)
-            chunks.forEachIndexed { i, chunk ->
-                currentCoroutineContext().ensureActive()
-                val hints = knownNameHints(known, chunk)
-                val request = Prompts.extraction(chunk, chapter.title, hints, outputTokens)
-                var result = ExtractionParser.parse(model.complete(request))
-                if (result == ExtractionResult.EMPTY && config.retryOnEmpty) {
-                    result = ExtractionParser.parse(model.complete(request))
+
+            class Job(
+                val chapter: Int,
+                val chunk: Chunk,
+                val request: LlmRequest,
+            )
+            val chunksOf = todo.map { Chunker.chunk(it, chunkChars) }
+            val jobs =
+                todo.flatMapIndexed { c, ch ->
+                    chunksOf[c].map { chunk ->
+                        Job(c, chunk, Prompts.extraction(chunk, ch.title, knownNameHints(known, chunk), outputTokens))
+                    }
                 }
-                results += chunk to result
-                onEvent(ProcessingEvent.ChunkDone(bookId, chapter.index, i + 1, chunks.size))
+            val results = arrayOfNulls<ExtractionResult>(jobs.size)
+            val doneIn = IntArray(todo.size)
+            val committed = ArrayList<Int>()
+            var next = 0
+
+            suspend fun commitReady() {
+                while (next < todo.size) {
+                    val mine = jobs.indices.filter { jobs[it].chapter == next }
+                    if (mine.any { results[it] == null }) return
+                    val ch = todo[next]
+                    val ingest = ChapterIngestor(store.entities(bookId)).ingest(ch, mine.map { jobs[it].chunk to results[it]!! })
+                    store.commitChapter(bookId, ch.index, ingest.entities, ingest.facts)
+                    onEvent(ProcessingEvent.ChapterDone(bookId, ch.index, ingest.entities.size, ingest.facts.size))
+                    committed += ch.index
+                    next++
+                }
             }
-            val ingest = ChapterIngestor(existing).ingest(chapter, results)
-            store.commitChapter(bookId, chapter.index, ingest.entities, ingest.facts)
-            onEvent(ProcessingEvent.ChapterDone(bookId, chapter.index, ingest.entities.size, ingest.facts.size))
-            true
+
+            suspend fun run(indices: List<Int>): List<Int> {
+                val empty = ArrayList<Int>()
+                val finished = Channel<Pair<Int, String>>(Channel.UNLIMITED)
+                coroutineScope {
+                    launch {
+                        try {
+                            model.completeAll(indices.map { jobs[it].request }) { i, text -> finished.trySend(indices[i] to text) }
+                        } finally {
+                            finished.close()
+                        }
+                    }
+                    for ((j, text) in finished) {
+                        val result = ExtractionParser.parse(text)
+                        if (result == ExtractionResult.EMPTY && config.retryOnEmpty && j !in empty) {
+                            empty += j
+                            continue
+                        }
+                        results[j] = result
+                        val c = jobs[j].chapter
+                        doneIn[c]++
+                        onEvent(ProcessingEvent.ChunkDone(bookId, todo[c].index, doneIn[c], chunksOf[c].size))
+                        commitReady()
+                    }
+                }
+                return empty
+            }
+
+            val retry = run(jobs.indices.toList())
+            if (retry.isNotEmpty()) {
+                currentCoroutineContext().ensureActive()
+                // A second, single try for passages that came back empty; keep whatever it gives.
+                val again = run(retry)
+                for (j in again) results[j] = ExtractionResult.EMPTY
+                if (again.isNotEmpty()) commitReady()
+            }
+            committed
         }
     }
 
     /**
      * Processes the chapters the reader needs next: the current one, [CodexConfig.lookahead] chapters ahead and,
-     * if [backfill], earlier unprocessed chapters (most recent first). Stops after [maxChapters].
+     * if [backfill], every earlier unprocessed chapter (in story order). Works through them a few at a time so an
+     * engine with [LlmEngine.parallelism] above one stays busy. Stops after [maxChapters].
      * Cancel the calling coroutine to stop between model calls. Returns the chapters processed.
      */
     public suspend fun processAhead(
@@ -141,10 +211,11 @@ public class Codex(
             planner
                 .plan(reader, source.chapterCount(), store.processedChapters(source.bookId), backfill, source.firstStoryChapter())
                 .take(maxChapters)
+        val window = (llm?.parallelism ?: 1).coerceAtLeast(1)
         val done = ArrayList<Int>()
-        for (index in plan) {
+        for (group in plan.chunked(window)) {
             currentCoroutineContext().ensureActive()
-            if (processChapter(source.bookId, source.chapter(index), onEvent = onEvent)) done += index
+            done += processChapters(source.bookId, group.map { source.chapter(it) }, onEvent = onEvent)
         }
         return done
     }

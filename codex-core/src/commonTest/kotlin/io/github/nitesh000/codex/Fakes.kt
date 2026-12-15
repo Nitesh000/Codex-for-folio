@@ -19,6 +19,27 @@ class ScriptedLlm(
     }
 }
 
+/** Like an engine that decodes [parallelism] requests together: answers each batch in reverse order. */
+class ParallelLlm(
+    private val inner: ScriptedLlm,
+    override val parallelism: Int = 2,
+) : LlmEngine by inner {
+    val batches = mutableListOf<Int>()
+
+    override suspend fun completeAll(
+        requests: List<LlmRequest>,
+        onResult: (index: Int, text: String) -> Unit,
+    ): List<String> {
+        batches += requests.size
+        val out = arrayOfNulls<String>(requests.size)
+        for (i in requests.indices.reversed()) {
+            out[i] = inner.complete(requests[i])
+            onResult(i, out[i]!!)
+        }
+        return out.map { it!! }
+    }
+}
+
 class ListBook(
     override val bookId: String,
     private val chapters: List<ChapterText>,

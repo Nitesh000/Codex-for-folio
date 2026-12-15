@@ -14,6 +14,21 @@ public interface LlmEngine {
     public val contextTokens: Int
 
     public suspend fun complete(request: LlmRequest): String
+
+    /**
+     * How many requests the engine can answer at once. An on-device engine that decodes several sequences in
+     * one batch reads the weights once per step for all of them, so a few run in nearly the time of one.
+     */
+    public val parallelism: Int get() = 1
+
+    /**
+     * Answers every request, calling [onResult] as each one finishes (in any order, on the engine's thread),
+     * and returns the answers in request order. The default answers them one after another.
+     */
+    public suspend fun completeAll(
+        requests: List<LlmRequest>,
+        onResult: (index: Int, text: String) -> Unit = { _, _ -> },
+    ): List<String> = requests.mapIndexed { i, r -> complete(r).also { onResult(i, it) } }
 }
 
 /**
