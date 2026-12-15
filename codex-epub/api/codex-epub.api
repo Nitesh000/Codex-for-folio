@@ -1,0 +1,24 @@
+public final class io/github/nitesh000/codex/epub/EpubBook : io/github/nitesh000/codex/model/BookSource, java/lang/AutoCloseable {
+	public fun <init> (Ljava/io/File;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/io/File;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun chapter (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun chapterCount (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close ()V
+	public fun firstStoryChapter (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getBookId ()Ljava/lang/String;
+	public final fun getSpine ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/epub/Paragraphs {
+	public static final field INSTANCE Lio/github/nitesh000/codex/epub/Paragraphs;
+	public static final field SELECTOR Ljava/lang/String;
+	public final fun extract (Ljava/lang/String;)Ljava/util/List;
+	public final fun getPOSITION_SCRIPT ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/epub/StoryStart {
+	public static final field INSTANCE Lio/github/nitesh000/codex/epub/StoryStart;
+	public final fun isStoryStart (Ljava/lang/String;)Z
+}
+

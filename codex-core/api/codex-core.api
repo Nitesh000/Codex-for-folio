@@ -1,0 +1,864 @@
+public final class io/github/nitesh000/codex/Codex {
+	public static final field MAX_BACKLINKS I
+	public static final field MAX_PLACE_DEPTH I
+	public fun <init> (Lio/github/nitesh000/codex/store/CodexStore;Lio/github/nitesh000/codex/llm/LlmEngine;Lio/github/nitesh000/codex/CodexConfig;)V
+	public synthetic fun <init> (Lio/github/nitesh000/codex/store/CodexStore;Lio/github/nitesh000/codex/llm/LlmEngine;Lio/github/nitesh000/codex/CodexConfig;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun describe (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun describe$default (Lio/github/nitesh000/codex/Codex;Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun entry (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun index (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun lookup (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun nameMatcher (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun pendingChapters (Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun pendingChapters$default (Lio/github/nitesh000/codex/Codex;Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun processAhead (Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;IZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun processAhead$default (Lio/github/nitesh000/codex/Codex;Lio/github/nitesh000/codex/model/BookSource;Lio/github/nitesh000/codex/model/Position;IZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun processChapter (Ljava/lang/String;Lio/github/nitesh000/codex/model/ChapterText;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun processChapter$default (Lio/github/nitesh000/codex/Codex;Ljava/lang/String;Lio/github/nitesh000/codex/model/ChapterText;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/github/nitesh000/codex/CodexConfig {
+	public fun <init> ()V
+	public fun <init> (ILjava/lang/Integer;IZ)V
+	public synthetic fun <init> (ILjava/lang/Integer;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun chunkChars (I)I
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()I
+	public final fun component4 ()Z
+	public final fun copy (ILjava/lang/Integer;IZ)Lio/github/nitesh000/codex/CodexConfig;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/CodexConfig;ILjava/lang/Integer;IZILjava/lang/Object;)Lio/github/nitesh000/codex/CodexConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLookahead ()I
+	public final fun getMaxKnownNameHints ()I
+	public final fun getMaxOutputTokens ()Ljava/lang/Integer;
+	public final fun getRetryOnEmpty ()Z
+	public fun hashCode ()I
+	public final fun outputTokens (I)I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/CodexIndex {
+	public fun <init> (Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun copy (Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/CodexIndex;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/CodexIndex;Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/CodexIndex;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getCharacters ()Ljava/util/List;
+	public final fun getConcepts ()Ljava/util/List;
+	public final fun getItems ()Ljava/util/List;
+	public final fun getPowerSystems ()Ljava/util/List;
+	public final fun getTechniques ()Ljava/util/List;
+	public final fun getWorld ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nitesh000/codex/ProcessingEvent {
+	public abstract fun getBookId ()Ljava/lang/String;
+	public abstract fun getChapter ()I
+}
+
+public final class io/github/nitesh000/codex/ProcessingEvent$ChapterDone : io/github/nitesh000/codex/ProcessingEvent {
+	public fun <init> (Ljava/lang/String;III)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;III)Lio/github/nitesh000/codex/ProcessingEvent$ChapterDone;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/ProcessingEvent$ChapterDone;Ljava/lang/String;IIIILjava/lang/Object;)Lio/github/nitesh000/codex/ProcessingEvent$ChapterDone;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBookId ()Ljava/lang/String;
+	public fun getChapter ()I
+	public final fun getEntities ()I
+	public final fun getFacts ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/ProcessingEvent$ChunkDone : io/github/nitesh000/codex/ProcessingEvent {
+	public fun <init> (Ljava/lang/String;III)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;III)Lio/github/nitesh000/codex/ProcessingEvent$ChunkDone;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/ProcessingEvent$ChunkDone;Ljava/lang/String;IIIILjava/lang/Object;)Lio/github/nitesh000/codex/ProcessingEvent$ChunkDone;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBookId ()Ljava/lang/String;
+	public fun getChapter ()I
+	public final fun getChunk ()I
+	public final fun getChunks ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/ChapterIngestor {
+	public fun <init> (Ljava/util/Collection;)V
+	public final fun ingest (Lio/github/nitesh000/codex/model/ChapterText;Ljava/util/List;)Lio/github/nitesh000/codex/extract/IngestResult;
+}
+
+public final class io/github/nitesh000/codex/extract/Chunk {
+	public fun <init> (IILjava/util/List;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (IILjava/util/List;)Lio/github/nitesh000/codex/extract/Chunk;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/extract/Chunk;IILjava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/extract/Chunk;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChapter ()I
+	public final fun getFirstParagraph ()I
+	public final fun getLastParagraph ()I
+	public final fun getParagraphs ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/Chunker {
+	public static final field INSTANCE Lio/github/nitesh000/codex/extract/Chunker;
+	public final fun chunk (Lio/github/nitesh000/codex/model/ChapterText;I)Ljava/util/List;
+}
+
+public final class io/github/nitesh000/codex/extract/ExtractedEntity {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/extract/ExtractedEntity;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/extract/ExtractedEntity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/extract/ExtractedEntity;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAliases ()Ljava/util/List;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getFacts ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/ExtractedFact {
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/nitesh000/codex/extract/ExtractedFact;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/extract/ExtractedFact;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nitesh000/codex/extract/ExtractedFact;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getParagraph ()Ljava/lang/Integer;
+	public final fun getRelated ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/ExtractedPowerSystem {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Integer;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/Integer;)Lio/github/nitesh000/codex/extract/ExtractedPowerSystem;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/extract/ExtractedPowerSystem;Ljava/lang/String;Ljava/util/List;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/nitesh000/codex/extract/ExtractedPowerSystem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParagraph ()Ljava/lang/Integer;
+	public final fun getStages ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/ExtractionParser {
+	public static final field INSTANCE Lio/github/nitesh000/codex/extract/ExtractionParser;
+	public final fun parse (Ljava/lang/String;)Lio/github/nitesh000/codex/extract/ExtractionResult;
+}
+
+public final class io/github/nitesh000/codex/extract/ExtractionResult {
+	public static final field Companion Lio/github/nitesh000/codex/extract/ExtractionResult$Companion;
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/extract/ExtractionResult;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/extract/ExtractionResult;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/extract/ExtractionResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntities ()Ljava/util/List;
+	public final fun getPowerSystems ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/ExtractionResult$Companion {
+	public final fun getEMPTY ()Lio/github/nitesh000/codex/extract/ExtractionResult;
+}
+
+public final class io/github/nitesh000/codex/extract/IngestResult {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/extract/IngestResult;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/extract/IngestResult;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/extract/IngestResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntities ()Ljava/util/List;
+	public final fun getFacts ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/NameCandidate {
+	public fun <init> (Ljava/lang/String;ILio/github/nitesh000/codex/model/Position;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun copy (Ljava/lang/String;ILio/github/nitesh000/codex/model/Position;)Lio/github/nitesh000/codex/extract/NameCandidate;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/extract/NameCandidate;Ljava/lang/String;ILio/github/nitesh000/codex/model/Position;ILjava/lang/Object;)Lio/github/nitesh000/codex/extract/NameCandidate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getFirstSeen ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/extract/NameScanner {
+	public static final field INSTANCE Lio/github/nitesh000/codex/extract/NameScanner;
+	public final fun scan (Lio/github/nitesh000/codex/model/ChapterText;I)Ljava/util/List;
+	public static synthetic fun scan$default (Lio/github/nitesh000/codex/extract/NameScanner;Lio/github/nitesh000/codex/model/ChapterText;IILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class io/github/nitesh000/codex/extract/Prompts {
+	public static final field INSTANCE Lio/github/nitesh000/codex/extract/Prompts;
+	public static final field VERSION I
+	public final fun description (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/llm/LlmRequest;
+	public final fun extraction (Lio/github/nitesh000/codex/extract/Chunk;Ljava/lang/String;Ljava/util/List;I)Lio/github/nitesh000/codex/llm/LlmRequest;
+	public final fun getDESCRIPTION_SYSTEM ()Ljava/lang/String;
+	public final fun getEXTRACTION_SYSTEM ()Ljava/lang/String;
+	public final fun rolling (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/llm/LlmRequest;
+}
+
+public abstract interface class io/github/nitesh000/codex/llm/LlmEngine {
+	public abstract fun complete (Lio/github/nitesh000/codex/llm/LlmRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getContextTokens ()I
+}
+
+public final class io/github/nitesh000/codex/llm/LlmEngineKt {
+	public static final fun estimateTokens (Ljava/lang/String;)I
+}
+
+public final class io/github/nitesh000/codex/llm/LlmRequest {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;IFZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()F
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;IFZ)Lio/github/nitesh000/codex/llm/LlmRequest;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/llm/LlmRequest;Ljava/lang/String;Ljava/lang/String;IFZILjava/lang/Object;)Lio/github/nitesh000/codex/llm/LlmRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpectJson ()Z
+	public final fun getMaxOutputTokens ()I
+	public final fun getPrompt ()Ljava/lang/String;
+	public final fun getSystem ()Ljava/lang/String;
+	public final fun getTemperature ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nitesh000/codex/model/BookSource {
+	public abstract fun chapter (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun chapterCount (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun firstStoryChapter (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getBookId ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/model/BookSource$DefaultImpls {
+	public static fun firstStoryChapter (Lio/github/nitesh000/codex/model/BookSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nitesh000/codex/model/ChapterText {
+	public static final field Companion Lio/github/nitesh000/codex/model/ChapterText$Companion;
+	public fun <init> (ILjava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (ILjava/lang/String;Ljava/util/List;)Lio/github/nitesh000/codex/model/ChapterText;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/model/ChapterText;ILjava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/model/ChapterText;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public final fun getLastPosition ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getParagraphs ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/model/ChapterText$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/model/ChapterText$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/model/ChapterText;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/model/ChapterText;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/ChapterText$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/Entity {
+	public static final field Companion Lio/github/nitesh000/codex/model/Entity$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/nitesh000/codex/model/EntityCategory;Ljava/lang/String;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/nitesh000/codex/model/EntityCategory;Ljava/lang/String;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/nitesh000/codex/model/EntityCategory;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun copy (Ljava/lang/String;Lio/github/nitesh000/codex/model/EntityCategory;Ljava/lang/String;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;)Lio/github/nitesh000/codex/model/Entity;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/model/Entity;Ljava/lang/String;Lio/github/nitesh000/codex/model/EntityCategory;Ljava/lang/String;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;ILjava/lang/Object;)Lio/github/nitesh000/codex/model/Entity;
+	public final fun displayNameAt (Lio/github/nitesh000/codex/model/Position;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategory ()Lio/github/nitesh000/codex/model/EntityCategory;
+	public final fun getFirstAppearance ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNames ()Ljava/util/List;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isVisibleAt (Lio/github/nitesh000/codex/model/Position;)Z
+	public final fun namesAt (Lio/github/nitesh000/codex/model/Position;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/model/Entity$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/model/Entity$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/model/Entity;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/model/Entity;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/Entity$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/EntityCategory : java/lang/Enum {
+	public static final field CHARACTER Lio/github/nitesh000/codex/model/EntityCategory;
+	public static final field CONCEPT Lio/github/nitesh000/codex/model/EntityCategory;
+	public static final field Companion Lio/github/nitesh000/codex/model/EntityCategory$Companion;
+	public static final field GROUP Lio/github/nitesh000/codex/model/EntityCategory;
+	public static final field ITEM Lio/github/nitesh000/codex/model/EntityCategory;
+	public static final field PLACE Lio/github/nitesh000/codex/model/EntityCategory;
+	public static final field POWER_STAGE Lio/github/nitesh000/codex/model/EntityCategory;
+	public static final field TECHNIQUE Lio/github/nitesh000/codex/model/EntityCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nitesh000/codex/model/EntityCategory;
+	public static fun values ()[Lio/github/nitesh000/codex/model/EntityCategory;
+}
+
+public final class io/github/nitesh000/codex/model/EntityCategory$Companion {
+	public final fun parse (Ljava/lang/String;)Lio/github/nitesh000/codex/model/EntityCategory;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/Fact {
+	public static final field Companion Lio/github/nitesh000/codex/model/Fact$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun component4 ()Lio/github/nitesh000/codex/model/FactKind;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/nitesh000/codex/model/Fact;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/model/Fact;Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nitesh000/codex/model/Fact;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntityId ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getKind ()Lio/github/nitesh000/codex/model/FactKind;
+	public final fun getPosition ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getRelatedEntityId ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isVisibleAt (Lio/github/nitesh000/codex/model/Position;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/model/Fact$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/model/Fact$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/model/Fact;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/model/Fact;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/Fact$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/FactKind : java/lang/Enum {
+	public static final field ABILITY Lio/github/nitesh000/codex/model/FactKind;
+	public static final field AFFILIATION Lio/github/nitesh000/codex/model/FactKind;
+	public static final field Companion Lio/github/nitesh000/codex/model/FactKind$Companion;
+	public static final field DESCRIPTION Lio/github/nitesh000/codex/model/FactKind;
+	public static final field EVENT Lio/github/nitesh000/codex/model/FactKind;
+	public static final field IDENTITY Lio/github/nitesh000/codex/model/FactKind;
+	public static final field LOCATION Lio/github/nitesh000/codex/model/FactKind;
+	public static final field ORIGIN Lio/github/nitesh000/codex/model/FactKind;
+	public static final field PART_OF Lio/github/nitesh000/codex/model/FactKind;
+	public static final field RANK Lio/github/nitesh000/codex/model/FactKind;
+	public static final field RELATIONSHIP Lio/github/nitesh000/codex/model/FactKind;
+	public static final field ROLE Lio/github/nitesh000/codex/model/FactKind;
+	public static final field STAGE_ORDER Lio/github/nitesh000/codex/model/FactKind;
+	public static final field STATUS Lio/github/nitesh000/codex/model/FactKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getSupersedes ()Z
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nitesh000/codex/model/FactKind;
+	public static fun values ()[Lio/github/nitesh000/codex/model/FactKind;
+}
+
+public final class io/github/nitesh000/codex/model/FactKind$Companion {
+	public final fun parse (Ljava/lang/String;)Lio/github/nitesh000/codex/model/FactKind;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/Position : java/lang/Comparable {
+	public static final field Companion Lio/github/nitesh000/codex/model/Position$Companion;
+	public fun <init> (II)V
+	public fun compareTo (Lio/github/nitesh000/codex/model/Position;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lio/github/nitesh000/codex/model/Position;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/model/Position;IIILjava/lang/Object;)Lio/github/nitesh000/codex/model/Position;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChapter ()I
+	public final fun getParagraph ()I
+	public fun hashCode ()I
+	public final fun isVisibleAt (Lio/github/nitesh000/codex/model/Position;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/model/Position$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/model/Position$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/model/Position;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/model/Position;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/Position$Companion {
+	public final fun endOf (I)Lio/github/nitesh000/codex/model/Position;
+	public final fun getSTART ()Lio/github/nitesh000/codex/model/Position;
+	public final fun parse (Ljava/lang/String;)Lio/github/nitesh000/codex/model/Position;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/TaggedName {
+	public static final field Companion Lio/github/nitesh000/codex/model/TaggedName$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun copy (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;)Lio/github/nitesh000/codex/model/TaggedName;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/model/TaggedName;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;ILjava/lang/Object;)Lio/github/nitesh000/codex/model/TaggedName;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSince ()Lio/github/nitesh000/codex/model/Position;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/model/TaggedName$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/model/TaggedName$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/model/TaggedName;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/model/TaggedName;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/model/TaggedName$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/CodexEntry {
+	public static final field Companion Lio/github/nitesh000/codex/query/CodexEntry$Companion;
+	public fun <init> (Lio/github/nitesh000/codex/query/EntrySummary;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Lio/github/nitesh000/codex/query/EntryLink;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Lio/github/nitesh000/codex/query/EntrySummary;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Lio/github/nitesh000/codex/query/EntryLink;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Lio/github/nitesh000/codex/query/EntrySummary;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Lio/github/nitesh000/codex/query/EntryLink;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/query/CodexEntry;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/query/CodexEntry;Lio/github/nitesh000/codex/query/EntrySummary;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;Ljava/util/List;Ljava/util/List;Lio/github/nitesh000/codex/query/EntryLink;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/query/CodexEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAliases ()Ljava/util/List;
+	public final fun getAt ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getBackground ()Ljava/util/List;
+	public final fun getBacklinks ()Ljava/util/List;
+	public final fun getCurrent ()Ljava/util/List;
+	public final fun getLinks ()Ljava/util/List;
+	public final fun getPlacePath ()Ljava/util/List;
+	public final fun getRank ()Lio/github/nitesh000/codex/query/EntryLink;
+	public final fun getSummary ()Lio/github/nitesh000/codex/query/EntrySummary;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/query/CodexEntry$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/CodexEntry$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/query/CodexEntry;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/query/CodexEntry;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/CodexEntry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/Describer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/Describer;
+	public final fun factsKey (Lio/github/nitesh000/codex/query/CodexEntry;)Ljava/lang/String;
+	public final fun newest (Lio/github/nitesh000/codex/query/CodexEntry;)Lio/github/nitesh000/codex/model/Position;
+	public final fun template (Lio/github/nitesh000/codex/query/CodexEntry;)Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/query/Description {
+	public static final field Companion Lio/github/nitesh000/codex/query/Description$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/query/DescriptionSource;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/nitesh000/codex/query/DescriptionSource;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/query/DescriptionSource;)Lio/github/nitesh000/codex/query/Description;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/query/Description;Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/query/DescriptionSource;ILjava/lang/Object;)Lio/github/nitesh000/codex/query/Description;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntityId ()Ljava/lang/String;
+	public final fun getSource ()Lio/github/nitesh000/codex/query/DescriptionSource;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/query/Description$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/Description$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/query/Description;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/query/Description;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/Description$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/DescriptionSource : java/lang/Enum {
+	public static final field CACHED Lio/github/nitesh000/codex/query/DescriptionSource;
+	public static final field GENERATED Lio/github/nitesh000/codex/query/DescriptionSource;
+	public static final field TEMPLATE Lio/github/nitesh000/codex/query/DescriptionSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nitesh000/codex/query/DescriptionSource;
+	public static fun values ()[Lio/github/nitesh000/codex/query/DescriptionSource;
+}
+
+public final class io/github/nitesh000/codex/query/EntryLink {
+	public static final field Companion Lio/github/nitesh000/codex/query/EntryLink$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/nitesh000/codex/model/FactKind;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;)Lio/github/nitesh000/codex/query/EntryLink;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/query/EntryLink;Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/FactKind;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nitesh000/codex/query/EntryLink;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntityId ()Ljava/lang/String;
+	public final fun getKind ()Lio/github/nitesh000/codex/model/FactKind;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/query/EntryLink$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/EntryLink$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/query/EntryLink;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/query/EntryLink;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/EntryLink$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/EntrySummary {
+	public static final field Companion Lio/github/nitesh000/codex/query/EntrySummary$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/EntityCategory;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/nitesh000/codex/model/EntityCategory;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/EntityCategory;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;)Lio/github/nitesh000/codex/query/EntrySummary;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/query/EntrySummary;Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/EntityCategory;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;ILjava/lang/Object;)Lio/github/nitesh000/codex/query/EntrySummary;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategory ()Lio/github/nitesh000/codex/model/EntityCategory;
+	public final fun getFirstAppearance ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/query/EntrySummary$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/EntrySummary$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/query/EntrySummary;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/query/EntrySummary;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/EntrySummary$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/PowerSystem {
+	public static final field Companion Lio/github/nitesh000/codex/query/PowerSystem$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lio/github/nitesh000/codex/query/PowerSystem;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/query/PowerSystem;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/query/PowerSystem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getStages ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/query/PowerSystem$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/PowerSystem$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/query/PowerSystem;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/query/PowerSystem;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/PowerSystem$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/PowerSystems {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/PowerSystems;
+	public final fun build (Ljava/util/Collection;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;)Ljava/util/List;
+}
+
+public final class io/github/nitesh000/codex/query/Supersession {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/Supersession;
+	public final fun key (Lio/github/nitesh000/codex/model/Fact;)Ljava/lang/String;
+	public final fun split (Ljava/util/List;)Lio/github/nitesh000/codex/query/Supersession$Split;
+}
+
+public final class io/github/nitesh000/codex/query/Supersession$Split {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lio/github/nitesh000/codex/query/Supersession$Split;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/query/Supersession$Split;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/query/Supersession$Split;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground ()Ljava/util/List;
+	public final fun getCurrent ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/query/WorldNode {
+	public static final field Companion Lio/github/nitesh000/codex/query/WorldNode$Companion;
+	public fun <init> (Lio/github/nitesh000/codex/query/EntrySummary;Ljava/util/List;)V
+	public final fun component1 ()Lio/github/nitesh000/codex/query/EntrySummary;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lio/github/nitesh000/codex/query/EntrySummary;Ljava/util/List;)Lio/github/nitesh000/codex/query/WorldNode;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/query/WorldNode;Lio/github/nitesh000/codex/query/EntrySummary;Ljava/util/List;ILjava/lang/Object;)Lio/github/nitesh000/codex/query/WorldNode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getEntry ()Lio/github/nitesh000/codex/query/EntrySummary;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/query/WorldNode$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/WorldNode$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/query/WorldNode;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/query/WorldNode;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/WorldNode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/query/WorldTree {
+	public static final field INSTANCE Lio/github/nitesh000/codex/query/WorldTree;
+	public final fun build (Ljava/util/Collection;Ljava/util/List;Lio/github/nitesh000/codex/model/Position;)Ljava/util/List;
+}
+
+public final class io/github/nitesh000/codex/schedule/ProcessingPlanner {
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLookahead ()I
+	public final fun plan (Lio/github/nitesh000/codex/model/Position;ILjava/util/Set;ZI)Ljava/util/List;
+	public static synthetic fun plan$default (Lio/github/nitesh000/codex/schedule/ProcessingPlanner;Lio/github/nitesh000/codex/model/Position;ILjava/util/Set;ZIILjava/lang/Object;)Ljava/util/List;
+}
+
+public abstract interface class io/github/nitesh000/codex/store/CodexStore {
+	public abstract fun clear (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun commitChapter (Ljava/lang/String;ILjava/util/List;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun entities (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun entity (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun factsFor (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun factsOfKinds (Ljava/lang/String;Ljava/util/Set;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun factsPointingAt (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun latestDescription (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun processedChapters (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun putDescription (Ljava/lang/String;Lio/github/nitesh000/codex/store/StoredDescription;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nitesh000/codex/store/InMemoryCodexStore : io/github/nitesh000/codex/store/CodexStore {
+	public fun <init> ()V
+	public final fun allFacts (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun clear (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun commitChapter (Ljava/lang/String;ILjava/util/List;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun entities (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun entity (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun factsFor (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun factsOfKinds (Ljava/lang/String;Ljava/util/Set;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun factsPointingAt (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun latestDescription (Ljava/lang/String;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun processedChapters (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun putDescription (Ljava/lang/String;Lio/github/nitesh000/codex/store/StoredDescription;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun restore (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun snapshot (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nitesh000/codex/store/StoredDescription {
+	public static final field Companion Lio/github/nitesh000/codex/store/StoredDescription$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/nitesh000/codex/model/Position;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Ljava/lang/String;Ljava/lang/String;)Lio/github/nitesh000/codex/store/StoredDescription;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/store/StoredDescription;Ljava/lang/String;Lio/github/nitesh000/codex/model/Position;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nitesh000/codex/store/StoredDescription;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntityId ()Ljava/lang/String;
+	public final fun getFactsKey ()Ljava/lang/String;
+	public final fun getPosition ()Lio/github/nitesh000/codex/model/Position;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/nitesh000/codex/store/StoredDescription$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/nitesh000/codex/store/StoredDescription$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/nitesh000/codex/store/StoredDescription;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/nitesh000/codex/store/StoredDescription;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/store/StoredDescription$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/nitesh000/codex/text/Hashing {
+	public static final field INSTANCE Lio/github/nitesh000/codex/text/Hashing;
+	public final fun fnv1a64 (Ljava/lang/Iterable;)Ljava/lang/String;
+	public final fun fnv1a64 ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/text/NameMatch {
+	public fun <init> (IILjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (IILjava/lang/String;Ljava/lang/String;)Lio/github/nitesh000/codex/text/NameMatch;
+	public static synthetic fun copy$default (Lio/github/nitesh000/codex/text/NameMatch;IILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nitesh000/codex/text/NameMatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()I
+	public final fun getEntityId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getStart ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nitesh000/codex/text/NameMatcher {
+	public fun <init> (Ljava/lang/Iterable;)V
+	public final fun containsAny (Ljava/lang/String;)Z
+	public final fun find (Ljava/lang/String;)Ljava/util/List;
+	public final fun isEmpty ()Z
+}
+
+public final class io/github/nitesh000/codex/text/Names {
+	public static final field INSTANCE Lio/github/nitesh000/codex/text/Names;
+	public final fun clean (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isUsable (Ljava/lang/String;)Z
+	public final fun key (Ljava/lang/String;)Ljava/lang/String;
+	public final fun slug (Ljava/lang/String;)Ljava/lang/String;
+}
+

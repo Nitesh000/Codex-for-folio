@@ -1,0 +1,17 @@
+name: Bug report
+description: Something in Codex behaves wrongly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the model you used and, if possible, the chapter text or a minimal example.
+    validations:
+      required: true
+  - type: checkboxes
+    id: spoiler
+    attributes:
+      label: Spoiler leak?
+      options:
+        - label: Codex showed something the reader had not reached yet
