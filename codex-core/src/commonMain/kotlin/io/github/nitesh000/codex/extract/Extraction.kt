@@ -18,12 +18,17 @@ public data class ExtractedEntity(
     val facts: List<ExtractedFact>,
 )
 
-/** @property paragraph chapter-wide paragraph index the model cited, if any. */
+/**
+ * @property paragraph chapter-wide paragraph index the model cited, if any.
+ * @property kind a fact kind, or for a link the free relation label ("member of", "father of").
+ * @property isLink a connection to [related] rather than a sentence; [text] is then empty.
+ */
 public data class ExtractedFact(
     val paragraph: Int?,
     val kind: String?,
     val text: String,
     val related: String?,
+    val isLink: Boolean = false,
 )
 
 /** An ordered (lowest first) run of stages, as revealed in this chunk. */

@@ -8,29 +8,35 @@ import io.github.nitesh000.codex.llm.LlmRequest
  * prompt invalidates cached descriptions.
  */
 public object Prompts {
-    public const val VERSION: Int = 1
+    public const val VERSION: Int = 2
 
     public val EXTRACTION_SYSTEM: String =
         """
         You build a spoiler-free wiki for a novel, one passage at a time.
-        Read the passage and list every named character, place, group (sect, clan, kingdom, guild...),
-        power stage (cultivation realm, martial rank...), technique, item and important concept.
-        For each one, list what THIS passage says about it as short facts.
+        List the most important named characters, places, groups (sect, clan, kingdom, school...), power
+        stages (cultivation realms, ranks...), techniques and items in the passage, and what THIS passage
+        reveals about each.
         Rules:
-        - Use only what the passage states. Never guess, never use outside knowledge of the story.
-        - Use the exact name spelling from the passage. Skip unnamed people ("the guard").
-        - Each fact is one short sentence in third person, and "p" is the number of the paragraph that states it.
-        - kind is one of: description, origin, affiliation, relationship, role, rank, ability, status, location,
-          part_of, event, identity.
-        - "rel" is the name of the other thing the fact points to (the sect for affiliation, the other person for
-          relationship, the stage for rank, the bigger place for part_of, the other name for identity), else omit.
-        - type is a short free label that fits this book (e.g. sect, village, lower realm, martial rank, sword art).
-        - power_systems lists stages lowest to highest, only when the passage shows their order.
-        Answer with JSON only, no other text.
+        - Only use what the passage states. No guesses, no outside knowledge.
+        - name: the full name as written, without titles like Brother, Elder, Young Master. Skip unnamed people.
+        - facts: short sentences you write yourself (not quotes or dialogue) about who or what it is, what it
+          can do, and what happened to it. Name the subject in each sentence. At most 4 per entry.
+        - links: connections to other named things, e.g. "member of", "student of", "father of", "friend of",
+          "enemy of", "from", "located in", "part of", "rank", "uses", "same as".
+        - p: the paragraph number that states it.
+        - stages: pairs of power stages when the passage says which one is higher.
+        - At most 12 entries. Answer with JSON only.
         """.trimIndent()
 
-    private const val EXTRACTION_SCHEMA: String =
-        """{"entities":[{"name":"","cat":"character|place|group|power_stage|technique|item|concept","type":"","aliases":[""],"facts":[{"p":0,"kind":"","text":"","rel":""}]}],"power_systems":[{"name":"","stages":["lowest","higher"],"p":0}]}"""
+    private val EXTRACTION_EXAMPLE: String =
+        """
+        Example passage:
+        [0] Kael Varn, a young blacksmith of Ashford, polished his blade.
+        [1] Ashford was a village in the Kingdom of Dren.
+        [2] Kael had just reached the Iron Rank, one step above the Copper Rank.
+        Example answer:
+        {"entities":[{"name":"Kael Varn","cat":"character","type":"blacksmith","aliases":[],"facts":[{"p":0,"text":"Kael Varn is a young blacksmith."}],"links":[{"p":0,"rel":"from","to":"Ashford"},{"p":2,"rel":"rank","to":"Iron Rank"}]},{"name":"Ashford","cat":"place","type":"village","aliases":[],"facts":[],"links":[{"p":1,"rel":"part of","to":"Kingdom of Dren"}]},{"name":"Kingdom of Dren","cat":"place","type":"kingdom","aliases":[],"facts":[],"links":[]}],"stages":[{"p":2,"system":"Ranks","lower":"Copper Rank","higher":"Iron Rank"}]}
+        """.trimIndent()
 
     public fun extraction(
         chunk: Chunk,
@@ -40,21 +46,18 @@ public object Prompts {
     ): LlmRequest {
         val prompt =
             buildString {
-                append("JSON format:\n").append(EXTRACTION_SCHEMA).append("\n\n")
+                append(EXTRACTION_EXAMPLE).append("\n\n")
                 if (knownNames.isNotEmpty()) {
-                    append("Names already in the wiki (reuse these spellings when they are the same thing): ")
+                    append("Names already in the wiki (reuse these spellings): ")
                     append(knownNames.joinToString(", ")).append("\n\n")
                 }
                 append("Passage")
                 if (!chapterTitle.isNullOrBlank()) append(" from \"").append(chapterTitle.trim()).append('"')
                 append(":\n")
                 chunk.paragraphs.forEachIndexed { i, p ->
-                    append('[')
-                        .append(chunk.firstParagraph + i)
-                        .append("] ")
-                        .append(p.trim())
-                        .append('\n')
+                    append('[').append(chunk.firstParagraph + i).append("] ").append(p.trim()).append('\n')
                 }
+                append("\nAnswer:")
             }
         return LlmRequest(EXTRACTION_SYSTEM, prompt, maxOutputTokens, temperature = 0f, expectJson = true)
     }

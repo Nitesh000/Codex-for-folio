@@ -32,6 +32,9 @@ public object ExtractionParser {
     private fun entity(o: JsonObject): ExtractedEntity? {
         val name = o.string("name", "title") ?: return null
         val facts = (o.field("facts", "info", "details") as? JsonArray)?.mapNotNull(::fact).orEmpty()
+        val links = (o.field("links", "relations", "connections") as? JsonArray)
+            ?.mapNotNull { (it as? JsonObject)?.let(::link) }
+            .orEmpty()
         val aliases =
             when (val a = o.field("aliases", "alias", "other_names")) {
                 is JsonArray -> a.mapNotNull { (it as? JsonPrimitive)?.contentOrNull() }
@@ -43,8 +46,20 @@ public object ExtractionParser {
             category = o.string("cat", "category", "kind"),
             type = o.string("type", "subtype", "label"),
             aliases = aliases,
-            facts = facts,
+            facts = facts + links,
         )
+    }
+
+    private fun link(o: JsonObject): ExtractedFact? {
+        val to = o.string("to", "target", "name", "entity") ?: return null
+        val rel = o.string("rel", "relation", "type", "kind") ?: "related to"
+        return ExtractedFact(o.int("p", "paragraph"), rel, "", to, isLink = true)
+    }
+
+    private fun stagePair(o: JsonObject): ExtractedPowerSystem? {
+        val lower = o.string("lower", "low", "below") ?: return null
+        val higher = o.string("higher", "high", "above") ?: return null
+        return ExtractedPowerSystem(o.string("system", "name") ?: "Power levels", listOf(lower, higher), o.int("p", "paragraph"))
     }
 
     private fun fact(e: JsonElement): ExtractedFact? =

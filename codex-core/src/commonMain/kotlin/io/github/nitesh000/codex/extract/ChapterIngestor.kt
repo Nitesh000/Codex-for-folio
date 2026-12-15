@@ -52,8 +52,9 @@ public class ChapterIngestor(
         results: List<Pair<Chunk, ExtractionResult>>,
     ): IngestResult {
         val mentions = MentionIndex(chapter, results)
+        val surnames = surnameIndex(results)
         for ((chunk, result) in results) {
-            for (e in result.entities) ingestEntity(chapter, chunk, e, mentions)
+            for (e in result.entities) ingestEntity(chapter, chunk, e, mentions, surnames)
             for (ps in result.powerSystems) ingestPowerSystem(chapter, chunk, ps, mentions)
         }
         return IngestResult(changed.mapNotNull { entities[it] }, facts.values.toList())
@@ -61,73 +62,193 @@ public class ChapterIngestor(
 
     // ---- entities -----------------------------------------------------------------------------------------
 
+    /**
+     * Full character names by their first word ("mu" -> "Mu Chen"), from this chapter's output and known
+     * entities. Used to resolve "Brother Mu" / "Mu" to the only character it can mean.
+     */
+    private fun surnameIndex(results: List<Pair<Chunk, ExtractionResult>>): Map<String, Set<String>> {
+        val full = LinkedHashSet<String>()
+        entities.values.filter { it.category == EntityCategory.CHARACTER }.forEach { e -> e.names.forEach { full += it.name } }
+        results.forEach { (_, r) ->
+            r.entities.filter { EntityCategory.parse(it.category) == EntityCategory.CHARACTER }.forEach { full += normalize(it.name) }
+        }
+        val out = HashMap<String, MutableSet<String>>()
+        for (n in full) {
+            val words = n.split(' ').filter { it.isNotBlank() }
+            if (words.size >= 2) out.getOrPut(Names.key(words[0])) { LinkedHashSet() } += n
+        }
+        return out
+    }
+
+    /** Cleans a model-written name and strips titles when the rest stays specific. */
+    private fun normalize(raw: String): String = Names.stripTitle(Names.clean(raw))
+
+    /**
+     * Resolves a one-word name (or a title + one word, like "Brother Mu") to the single known full name that
+     * starts with it. Returns `null` to drop a name that is too short or ambiguous to be useful.
+     */
+    private fun resolveShortName(
+        name: String,
+        surnames: Map<String, Set<String>>,
+    ): String? {
+        val core = Names.withoutTitle(name)
+        if (core.split(' ').count { it.isNotBlank() } >= 2) return name
+        val candidates = surnames[Names.key(core)].orEmpty()
+        if (candidates.size == 1) return candidates.single()
+        return if (core.length >= 3 || name != core) name else null
+    }
+
     private fun ingestEntity(
         chapter: ChapterText,
         chunk: Chunk,
         e: ExtractedEntity,
         mentions: MentionIndex,
+        surnames: Map<String, Set<String>>,
     ) {
-        val name = Names.clean(e.name)
-        if (!Names.isUsable(name)) return
+        val written = normalize(e.name)
+        if (!Names.isUsable(written)) return
         val category = EntityCategory.parse(e.category)
-        val aliases = e.aliases.map(Names::clean).filter { Names.isUsable(it) && Names.key(it) != Names.key(name) }
-        val allNames = listOf(name) + aliases
-        val firstMention = allNames.mapNotNull { mentions.first(it) }.minOrNull()
-        val citedParagraphs =
-            e.facts.mapNotNull { f ->
-                f.paragraph?.takeIf {
-                    it in
-                        chunk.firstParagraph..chunk.lastParagraph
-                }
-            }
-        val appearsAt = Position(chapter.index, firstMention ?: citedParagraphs.minOrNull() ?: chunk.lastParagraph)
+        val name = (if (category == EntityCategory.CHARACTER) resolveShortName(written, surnames) else written) ?: return
+        val aliases = (e.aliases.map(::normalize) + Names.clean(e.name) + written)
+            .filter { Names.isUsable(it) && Names.key(it) != Names.key(name) }
+            .distinctBy(Names::key)
+        // The name (or an alias) must actually occur in the chapter. This drops names the model invented or
+        // echoed from the prompt, and anchors the first appearance to real text.
+        val mentioned = (listOf(name) + aliases).filter { mentions.first(it) != null }
+        if (mentioned.isEmpty() && resolve(name, category) == null) return
+        val firstMention = mentioned.mapNotNull { mentions.first(it) }.minOrNull()
+        val appearsAt = Position(chapter.index, firstMention ?: chunk.lastParagraph)
 
         val primaryId = resolve(name, category)
-        // Aliases that already belong to a *different* known entity: an identity reveal, not a merge.
         val linkedIds = aliases.mapNotNull { resolve(it, category) }.filter { it != primaryId }.distinct()
         val id =
             when {
                 primaryId != null -> primaryId
-
                 linkedIds.size == 1 -> linkedIds.single()
-
-                // new name for something we already know
                 else -> create(name, category, e.type, appearsAt)
             }
         val identityLinks = if (primaryId == null && linkedIds.size == 1) emptyList() else linkedIds
 
-        // Names, each tagged with where it is first mentioned (or where the entity appears, if never mentioned).
-        for (n in allNames) {
+        for (n in listOf(name) + aliases) {
             if (resolve(n, category).let { it != null && it != id }) continue
-            val at = mentions.first(n)?.let { Position(chapter.index, it) } ?: appearsAt
+            val at = mentions.first(n)?.let { Position(chapter.index, it) } ?: continue
             addName(id, n, at)
         }
         noteAppearance(id, appearsAt, category, e.type)
 
         val minFactParagraph = firstMention ?: chunk.firstParagraph
+        val displayName = entities.getValue(id).name
+        var kept = 0
         for (f in e.facts) {
-            val text = f.text.trim()
-            if (text.isEmpty()) continue
-            val kind = FactKind.parse(f.kind)
+            if (kept >= MAX_FACTS_PER_ENTITY_PER_CHUNK) break
             val paragraph =
                 f.paragraph
                     ?.takeIf { it in chunk.firstParagraph..chunk.lastParagraph }
                     ?.coerceAtLeast(minFactParagraph)
                     ?: chunk.lastParagraph
             val at = Position(chapter.index, paragraph)
-            val related =
-                f.related
-                    ?.let(
-                        Names::clean,
-                    )?.takeIf { Names.isUsable(it) && Names.key(it) != Names.key(name) }
-            val relatedId = related?.let { resolveOrStub(it, kind, category, chapter, chunk, at, mentions) }
-            if (kind == FactKind.IDENTITY && relatedId != null) {
-                link(id, relatedId, at)
+            if (f.isLink || f.related != null) {
+                if (ingestLink(id, displayName, category, f, at, chapter, mentions)) kept++
                 continue
             }
-            addFact(id, at, kind, text, relatedId, related)
+            val text = cleanFactText(f.text, displayName, chunk) ?: continue
+            var kind = FactKind.parse(f.kind)
+            if (kind == FactKind.IDENTITY || kind == FactKind.STAGE_ORDER) kind = FactKind.DESCRIPTION
+            addFact(id, at, kind, text, null, null)
+            kept++
         }
         for (other in identityLinks) link(id, other, appearsAt)
+    }
+
+    /** Adds a link fact (member of, father of, part of...). Returns false if the target is not in the text. */
+    private fun ingestLink(
+        id: String,
+        name: String,
+        sourceCategory: EntityCategory,
+        f: ExtractedFact,
+        at: Position,
+        chapter: ChapterText,
+        mentions: MentionIndex,
+    ): Boolean {
+        val target = f.related?.let(::normalize)?.takeIf { Names.isUsable(it) && Names.key(it) != Names.key(name) } ?: return false
+        val label = (f.kind ?: "related to").trim().lowercase().ifEmpty { "related to" }
+        val guessedKind = if (f.isLink) linkKind(label, sourceCategory, null) else FactKind.parse(f.kind)
+        val existing = resolve(target, targetCategory(guessedKind, label, sourceCategory))
+        if (existing == null && mentions.first(target) == null) return false
+        val targetId = existing ?: create(
+            target,
+            targetCategory(guessedKind, label, sourceCategory),
+            null,
+            Position(chapter.index, mentions.first(target)!!),
+        )
+        val targetCategory = entities.getValue(targetId).category
+        val kind = if (f.isLink) linkKind(label, sourceCategory, targetCategory) else guessedKind
+        if (kind == FactKind.IDENTITY) {
+            link(id, targetId, at)
+            return true
+        }
+        val targetName = entities.getValue(targetId).name
+        val text = if (f.isLink || f.text.isBlank()) "$name: $label $targetName." else f.text.trim()
+        addFact(id, at, kind, text, targetId, if (kind == FactKind.RELATIONSHIP) label else null)
+        return true
+    }
+
+    private fun cleanFactText(
+        raw: String,
+        name: String,
+        chunk: Chunk,
+    ): String? {
+        val text = raw.trim().replace(Regex("\\s+"), " ")
+        if (text.length < 4 || text.length > MAX_FACT_CHARS) return null
+        // Dialogue and quotes are not facts.
+        if (text.any { it == '"' || it == '\u201C' || it == '\u201D' }) return null
+        // A sentence copied from the passage that doesn't even name the subject is almost always noise.
+        val key = Names.key(text)
+        val nameKey = Names.key(name)
+        val firstWord = nameKey.substringBefore(' ')
+        if (!key.contains(firstWord) && chunk.paragraphs.any { Names.key(it).contains(key) }) return null
+        return text
+    }
+
+    private fun targetCategory(
+        kind: FactKind,
+        label: String,
+        source: EntityCategory,
+    ): EntityCategory =
+        when (kind) {
+            FactKind.AFFILIATION -> EntityCategory.GROUP
+            FactKind.RANK -> EntityCategory.POWER_STAGE
+            FactKind.LOCATION, FactKind.ORIGIN, FactKind.PART_OF -> EntityCategory.PLACE
+            FactKind.ABILITY -> if ("wield" in label || "own" in label || "has" in label) EntityCategory.ITEM else EntityCategory.TECHNIQUE
+            FactKind.IDENTITY -> source
+            else -> EntityCategory.CHARACTER
+        }
+
+    /** Maps a free relation label to a fact kind, using the categories at both ends when known. */
+    private fun linkKind(
+        label: String,
+        source: EntityCategory,
+        target: EntityCategory?,
+    ): FactKind {
+        fun has(vararg words: String) = words.any { it in label }
+        val sourceIsPlace = source == EntityCategory.PLACE || source == EntityCategory.GROUP
+        return when {
+            has("same as", "alias", "also known", "identity", "real name") -> FactKind.IDENTITY
+            has("rank", "realm", "stage", "level", "cultivation", "tier") -> FactKind.RANK
+            has("from", "born", "origin", "hometown", "native") -> FactKind.ORIGIN
+            has("part of", "inside", "within", "region of", "under") && sourceIsPlace -> FactKind.PART_OF
+            has("located", "lives", "live in", "stays", "currently", "located in") || label == "in" || label == "at" ->
+                if (sourceIsPlace) FactKind.PART_OF else FactKind.LOCATION
+            has("uses", "use", "knows", "practi", "wield", "learn", "own", "cultivates", "masters") -> FactKind.ABILITY
+            target == EntityCategory.CHARACTER -> FactKind.RELATIONSHIP
+            target == EntityCategory.GROUP -> if (source == EntityCategory.GROUP) FactKind.PART_OF else FactKind.AFFILIATION
+            target == EntityCategory.PLACE -> if (sourceIsPlace) FactKind.PART_OF else FactKind.LOCATION
+            target == EntityCategory.POWER_STAGE -> FactKind.RANK
+            target == EntityCategory.TECHNIQUE || target == EntityCategory.ITEM -> FactKind.ABILITY
+            has("member", "joined", "serves", "works for", "belongs", "head of", "leader of", "elder of", "student of the", "disciple of the") ->
+                FactKind.AFFILIATION
+            else -> FactKind.RELATIONSHIP
+        }
     }
 
     private fun ingestPowerSystem(
@@ -173,29 +294,6 @@ public class ChapterIngestor(
     ): String? {
         val ids = idsByKey[Names.key(name)] ?: return null
         return ids.firstOrNull { entities[it]?.category == preferred } ?: ids.first()
-    }
-
-    private fun resolveOrStub(
-        name: String,
-        kind: FactKind,
-        sourceCategory: EntityCategory,
-        chapter: ChapterText,
-        chunk: Chunk,
-        factAt: Position,
-        mentions: MentionIndex,
-    ): String {
-        val category =
-            when (kind) {
-                FactKind.AFFILIATION -> EntityCategory.GROUP
-                FactKind.RANK -> EntityCategory.POWER_STAGE
-                FactKind.LOCATION, FactKind.ORIGIN, FactKind.PART_OF -> EntityCategory.PLACE
-                FactKind.RELATIONSHIP -> EntityCategory.CHARACTER
-                FactKind.IDENTITY -> sourceCategory
-                else -> EntityCategory.CONCEPT
-            }
-        resolve(name, category)?.let { return it }
-        val at = mentions.first(name)?.let { Position(chapter.index, it) } ?: factAt
-        return create(name, category, null, at)
     }
 
     private fun create(
@@ -322,6 +420,11 @@ public class ChapterIngestor(
         if (id !in list) list += id
     }
 
+    private companion object {
+        const val MAX_FACTS_PER_ENTITY_PER_CHUNK = 6
+        const val MAX_FACT_CHARS = 240
+    }
+
     /** Where each name extracted for this chapter actually occurs in the chapter text, found in one pass. */
     private class MentionIndex(
         chapter: ChapterText,
@@ -333,9 +436,11 @@ public class ChapterIngestor(
             val names = LinkedHashSet<String>()
             for ((_, r) in results) {
                 for (e in r.entities) {
-                    names += Names.clean(e.name)
-                    e.aliases.forEach { names += Names.clean(it) }
-                    e.facts.forEach { f -> f.related?.let { names += Names.clean(it) } }
+                    for (n in listOf(e.name) + e.aliases + e.facts.mapNotNull { it.related }) {
+                        val clean = Names.clean(n)
+                        names += clean
+                        names += Names.stripTitle(clean)
+                    }
                 }
                 r.powerSystems.forEach { ps -> ps.stages.forEach { names += Names.clean(it) } }
             }
