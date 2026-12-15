@@ -15,7 +15,7 @@ public data class CodexConfig(
     val retryOnEmpty: Boolean = true,
 ) {
     /** Output budget for extraction with a model of [contextTokens]. */
-    public fun outputTokens(contextTokens: Int): Int = maxOutputTokens ?: (contextTokens * 3 / 10).coerceIn(256, 1536)
+    public fun outputTokens(contextTokens: Int): Int = maxOutputTokens ?: (contextTokens / 8).coerceIn(256, 512)
 
     /** Characters of chapter text per chunk for a model of [contextTokens]. */
     public fun chunkChars(contextTokens: Int): Int {

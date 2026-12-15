@@ -187,7 +187,7 @@ public class Codex(
                     }
                     for ((j, text) in finished) {
                         val result = ExtractionParser.parse(text)
-                        if (result == ExtractionResult.EMPTY && config.retryOnEmpty && j !in empty) {
+                        if (config.retryOnEmpty && j !in empty && ExtractionParser.isUnreadable(text)) {
                             empty += j
                             continue
                         }

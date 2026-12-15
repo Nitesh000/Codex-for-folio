@@ -8,26 +8,29 @@ import io.github.nitesh000.codex.llm.LlmRequest
  * prompt invalidates cached descriptions.
  */
 public object Prompts {
-    public const val VERSION: Int = 3
+    public const val VERSION: Int = 4
 
     public val EXTRACTION_SYSTEM: String =
         """
-        You build a spoiler-free wiki for a novel, one passage at a time.
-        List the most important named characters, places, groups (sect, clan, kingdom, school...), power
-        stages (cultivation realms, ranks...), techniques and items in the passage, and what THIS passage
-        reveals about each.
+        You build a spoiler-free wiki for a novel, one passage at a time. Be brief: note only what a reader
+        would look up later, and skip the rest.
+        List the important named characters, places, groups (sect, clan, kingdom, school...), power stages
+        (cultivation realms, ranks...), techniques and items in the passage, and what THIS passage reveals
+        about each.
         Rules:
         - Only use what the passage states. No guesses, no outside knowledge.
         - name: the full name as written, without titles like Brother, Elder, Young Master. Skip unnamed people
           and generic crowds ("the students", "the seniors").
-        - facts: short sentences you write yourself (not quotes or dialogue) about who or what it is, what it
-          can do, and what happened to it. Name the subject in each sentence. Only new, important facts; at
-          most 3 per entry.
+        - Skip anything that only appears or is only mentioned, and small talk, moods, looks and passing
+          actions. Keep who someone is, what they can do, ranks, who they belong to, and events that change
+          things.
+        - facts: at most 2 per entry, 12 words or fewer each, written by you (not quotes). Name the subject.
         - links: connections to other named things, e.g. "member of", "student of", "father of", "friend of",
           "enemy of", "from", "located in", "part of", "rank", "uses", "same as".
         - p: the paragraph number that states it.
         - stages: pairs of power stages when the passage says which one is higher.
-        - At most 10 entries, most important first. Answer with compact JSON on one line, nothing else.
+        - Leave out empty lists. At most 6 entries, most important first. Answer with compact JSON on one
+          line, nothing else.
         """.trimIndent()
 
     private val EXTRACTION_EXAMPLE: String =
@@ -37,7 +40,7 @@ public object Prompts {
         [1] Ashford was a village in the Kingdom of Dren.
         [2] Kael had just reached the Iron Rank, one step above the Copper Rank.
         Example answer:
-        {"entities":[{"name":"Kael Varn","cat":"character","type":"blacksmith","aliases":[],"facts":[{"p":0,"text":"Kael Varn is a young blacksmith."}],"links":[{"p":0,"rel":"from","to":"Ashford"},{"p":2,"rel":"rank","to":"Iron Rank"}]},{"name":"Ashford","cat":"place","type":"village","aliases":[],"facts":[],"links":[{"p":1,"rel":"part of","to":"Kingdom of Dren"}]},{"name":"Kingdom of Dren","cat":"place","type":"kingdom","aliases":[],"facts":[],"links":[]}],"stages":[{"p":2,"system":"Ranks","lower":"Copper Rank","higher":"Iron Rank"}]}
+        {"entities":[{"name":"Kael Varn","cat":"character","type":"blacksmith","facts":[{"p":0,"text":"Kael Varn is a young blacksmith."}],"links":[{"p":0,"rel":"from","to":"Ashford"},{"p":2,"rel":"rank","to":"Iron Rank"}]},{"name":"Ashford","cat":"place","type":"village","links":[{"p":1,"rel":"part of","to":"Kingdom of Dren"}]},{"name":"Kingdom of Dren","cat":"place","type":"kingdom"}],"stages":[{"p":2,"system":"Ranks","lower":"Copper Rank","higher":"Iron Rank"}]}
         """.trimIndent()
 
     public fun extraction(

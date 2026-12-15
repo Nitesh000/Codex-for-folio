@@ -16,6 +16,9 @@ import kotlinx.serialization.json.intOrNull
 public object ExtractionParser {
     private val json = Json { isLenient = true }
 
+    /** `true` when [raw] holds no JSON object at all (worth asking again), as opposed to an empty answer. */
+    public fun isUnreadable(raw: String): Boolean = parseRoot(raw) == null
+
     public fun parse(raw: String): ExtractionResult {
         val root = parseRoot(raw) ?: return ExtractionResult.EMPTY
         val entities =

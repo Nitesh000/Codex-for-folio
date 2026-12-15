@@ -225,6 +225,7 @@ public final class io/github/nitesh000/codex/extract/ExtractedPowerSystem {
 
 public final class io/github/nitesh000/codex/extract/ExtractionParser {
 	public static final field INSTANCE Lio/github/nitesh000/codex/extract/ExtractionParser;
+	public final fun isUnreadable (Ljava/lang/String;)Z
 	public final fun parse (Ljava/lang/String;)Lio/github/nitesh000/codex/extract/ExtractionResult;
 }
 

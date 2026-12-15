@@ -335,4 +335,17 @@ class CodexTest {
             assertTrue(store.entities("book").isEmpty())
             assertEquals(setOf(0), store.processedChapters("book"))
         }
+
+    @Test
+    fun aQuietPassageIsNotAskedTwice() =
+        runTest {
+            var calls = 0
+            val llm =
+                ScriptedLlm(rules = emptyList(), fallback = {
+                    calls++
+                    """{"entities":[]}"""
+                })
+            assertTrue(Codex(InMemoryCodexStore(), llm).processChapter("book", book.chapter(0)))
+            assertEquals(1, calls)
+        }
 }
