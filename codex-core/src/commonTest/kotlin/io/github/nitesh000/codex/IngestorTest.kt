@@ -163,4 +163,39 @@ class IngestorTest {
         assertEquals(listOf("Friend of A."), split.background.map { it.text })
         assertTrue(split.current.none { it.id == "5" })
     }
+
+    @Test
+    fun realModelMistakesAreRepaired() {
+        val ch = chapter(0, "Mu Chen of the East Branch Earth Class ranked first.", "The Northern Spiritual Academy was quiet.")
+        val r =
+            run(
+                ChapterIngestor(emptyList()),
+                ch,
+                ExtractedEntity(
+                    "East Branch Earth Class",
+                    "group",
+                    null,
+                    emptyList(),
+                    listOf(ExtractedFact(0, "member of", "", "Mu Chen", isLink = true)),
+                ),
+                ExtractedEntity(
+                    "Mu Chen",
+                    "character",
+                    null,
+                    emptyList(),
+                    listOf(ExtractedFact(0, "rank", "", "first", isLink = true)),
+                ),
+                ExtractedEntity("Northern Spiritual Academy", "character", null, emptyList(), emptyList()),
+            )
+        val byId = r.entities.associateBy { it.id }
+        // Membership is flipped so the character points at the group.
+        val member = r.facts.single { it.kind == FactKind.AFFILIATION }
+        assertEquals("mu-chen", member.entityId)
+        assertEquals("east-branch-earth-class", member.relatedEntityId)
+        // "first" is a value, not a power stage.
+        assertTrue(r.entities.none { it.category == EntityCategory.POWER_STAGE })
+        assertEquals("first", r.facts.single { it.kind == FactKind.RANK }.value)
+        // Name shape beats the model's category.
+        assertEquals(EntityCategory.GROUP, byId.getValue("northern-spiritual-academy").category)
+    }
 }

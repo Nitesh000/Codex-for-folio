@@ -1,5 +1,7 @@
 package io.github.nitesh000.codex.text
 
+import io.github.nitesh000.codex.model.EntityCategory
+
 /** Name helpers shared by extraction, lookup and highlighting. */
 public object Names {
     private val leadingArticles = listOf("the ", "a ", "an ")
@@ -130,4 +132,115 @@ public object Names {
             .trim('"', '\'', '`', '*', '“', '”', '‘', '’', '.', ',', ':', ';')
             .split(Regex("\\s+"))
             .joinToString(" ")
+
+    private val GROUP_WORDS =
+        setOf(
+            "academy",
+            "sect",
+            "clan",
+            "family",
+            "hall",
+            "palace",
+            "pavilion",
+            "guild",
+            "empire",
+            "kingdom",
+            "class",
+            "branch",
+            "alliance",
+            "gang",
+            "society",
+            "army",
+            "school",
+            "court",
+            "temple",
+            "order",
+            "legion",
+            "dynasty",
+            "association",
+            "league",
+            "tribe",
+            "academies",
+            "sects",
+            "clans",
+            "faction",
+            "group",
+            "corps",
+        )
+    private val PLACE_WORDS =
+        setOf(
+            "realm",
+            "region",
+            "city",
+            "continent",
+            "mountain",
+            "mountains",
+            "valley",
+            "forest",
+            "territory",
+            "domain",
+            "world",
+            "land",
+            "lands",
+            "province",
+            "town",
+            "village",
+            "sea",
+            "lake",
+            "river",
+            "peak",
+            "desert",
+            "island",
+            "plains",
+            "cave",
+            "ruins",
+            "road",
+            "ocean",
+            "abyss",
+            "heaven",
+            "heavens",
+            "prefecture",
+            "county",
+            "capital",
+        )
+    private val ORDINALS =
+        setOf(
+            "first",
+            "second",
+            "third",
+            "fourth",
+            "fifth",
+            "sixth",
+            "seventh",
+            "eighth",
+            "ninth",
+            "tenth",
+            "last",
+            "top",
+            "highest",
+            "lowest",
+            "number one",
+            "no. 1",
+        )
+
+    /** A guess from the last word of a name ("Northern Spiritual Academy" is a group), or null when unsure. */
+    public fun categoryHint(name: String): EntityCategory? {
+        val last = clean(name).substringAfterLast(' ').lowercase()
+        return when (last) {
+            in GROUP_WORDS -> EntityCategory.GROUP
+            in PLACE_WORDS -> EntityCategory.PLACE
+            else -> null
+        }
+    }
+
+    /** True for rank words like "first" or "3rd" that are values, never entities. */
+    public fun isOrdinal(name: String): Boolean {
+        val k =
+            clean(name)
+                .lowercase()
+                .removePrefix("the ")
+                .removePrefix("rank ")
+                .removePrefix("ranked ")
+        return k in ORDINALS || Regex("^(no\\.?\\s*)?\\d+(st|nd|rd|th)?$").matches(k)
+    }
 }

@@ -861,7 +861,9 @@ public final class io/github/nitesh000/codex/text/NameMatcher {
 
 public final class io/github/nitesh000/codex/text/Names {
 	public static final field INSTANCE Lio/github/nitesh000/codex/text/Names;
+	public final fun categoryHint (Ljava/lang/String;)Lio/github/nitesh000/codex/model/EntityCategory;
 	public final fun clean (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isOrdinal (Ljava/lang/String;)Z
 	public final fun isUsable (Ljava/lang/String;)Z
 	public final fun key (Ljava/lang/String;)Ljava/lang/String;
 	public final fun slug (Ljava/lang/String;)Ljava/lang/String;

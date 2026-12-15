@@ -107,7 +107,9 @@ public class ChapterIngestor(
     ) {
         val written = normalize(e.name)
         if (!Names.isUsable(written)) return
-        val category = EntityCategory.parse(e.category)
+        val parsed = EntityCategory.parse(e.category)
+        // "Northern Spiritual Academy" is never a character, whatever the model says.
+        val category = if (parsed == EntityCategory.CHARACTER) Names.categoryHint(e.name) ?: parsed else parsed
         val name = (if (category == EntityCategory.CHARACTER) resolveShortName(written, surnames) else written) ?: return
         val aliases =
             (e.aliases.map(::normalize) + Names.clean(e.name) + written)
@@ -171,29 +173,52 @@ public class ChapterIngestor(
         chapter: ChapterText,
         mentions: MentionIndex,
     ): Boolean {
-        val target = f.related?.let(::normalize)?.takeIf { Names.isUsable(it) && Names.key(it) != Names.key(name) } ?: return false
+        var target = f.related?.let(::normalize)?.takeIf { Names.isUsable(it) && Names.key(it) != Names.key(name) } ?: return false
         val label = (f.kind ?: "related to").trim().lowercase().ifEmpty { "related to" }
-        val guessedKind = if (f.isLink) linkKind(label, sourceCategory, null) else FactKind.parse(f.kind)
-        val existing = resolve(target, targetCategory(guessedKind, label, sourceCategory))
+        var sourceId = id
+        var sourceName = name
+        var sourceCat = sourceCategory
+        // Small models often reverse membership: "Some Class: member of Mu Chen". Flip it.
+        if (f.isLink && sourceCat.isCollective() && isMembership(label)) {
+            val other = resolve(target, EntityCategory.CHARACTER)
+            val otherCat = other?.let { entities.getValue(it).category } ?: Names.categoryHint(target) ?: EntityCategory.CHARACTER
+            if (otherCat == EntityCategory.CHARACTER) {
+                if (other == null && mentions.first(target) == null) return false
+                val otherId = other ?: create(target, EntityCategory.CHARACTER, null, Position(chapter.index, mentions.first(target)!!))
+                target = name
+                sourceId = otherId
+                sourceName = entities.getValue(otherId).name
+                sourceCat = EntityCategory.CHARACTER
+            }
+        }
+        val hint = Names.categoryHint(target)
+        val guessedKind = if (f.isLink) linkKind(label, sourceCat, hint) else FactKind.parse(f.kind)
+        val wanted = hint ?: targetCategory(guessedKind, label, sourceCat)
+        val existing = resolve(target, wanted)
+        // Ranks are values ("first", "Spirit Stage") unless a stage entity already exists.
+        if (guessedKind == FactKind.RANK && (existing == null || entities.getValue(existing).category != EntityCategory.POWER_STAGE)) {
+            if (Names.isOrdinal(target) || hint != null || existing != null || mentions.first(target) == null) {
+                addFact(sourceId, at, FactKind.RANK, "$sourceName: $label $target.", null, target)
+                return true
+            }
+        }
         if (existing == null && mentions.first(target) == null) return false
-        val targetId =
-            existing ?: create(
-                target,
-                targetCategory(guessedKind, label, sourceCategory),
-                null,
-                Position(chapter.index, mentions.first(target)!!),
-            )
+        val targetId = existing ?: create(target, wanted, null, Position(chapter.index, mentions.first(target)!!))
         val targetCategory = entities.getValue(targetId).category
-        val kind = if (f.isLink) linkKind(label, sourceCategory, targetCategory) else guessedKind
+        val kind = if (f.isLink) linkKind(label, sourceCat, targetCategory) else guessedKind
         if (kind == FactKind.IDENTITY) {
-            link(id, targetId, at)
+            link(sourceId, targetId, at)
             return true
         }
         val targetName = entities.getValue(targetId).name
-        val text = if (f.isLink || f.text.isBlank()) "$name: $label $targetName." else f.text.trim()
-        addFact(id, at, kind, text, targetId, if (kind == FactKind.RELATIONSHIP) label else null)
+        val text = if (f.isLink || f.text.isBlank()) "$sourceName: $label $targetName." else f.text.trim()
+        addFact(sourceId, at, kind, text, targetId, if (kind == FactKind.RELATIONSHIP) label else null)
         return true
     }
+
+    private fun EntityCategory.isCollective() = this == EntityCategory.GROUP || this == EntityCategory.PLACE
+
+    private fun isMembership(label: String) = listOf("member", "belongs", "student", "disciple", "joined", "part of").any { it in label }
 
     private fun cleanFactText(
         raw: String,
@@ -310,7 +335,7 @@ public class ChapterIngestor(
         val stages =
             ps.stages
                 .map(Names::clean)
-                .filter(Names::isUsable)
+                .filter { Names.isUsable(it) && !Names.isOrdinal(it) && Names.categoryHint(it) == null }
                 .distinctBy(Names::key)
         if (stages.isEmpty()) return
         val cited = ps.paragraph?.takeIf { it in chunk.firstParagraph..chunk.lastParagraph }
