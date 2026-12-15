@@ -8,7 +8,7 @@ import io.github.nitesh000.codex.llm.LlmRequest
  * prompt invalidates cached descriptions.
  */
 public object Prompts {
-    public const val VERSION: Int = 2
+    public const val VERSION: Int = 3
 
     public val EXTRACTION_SYSTEM: String =
         """
@@ -18,14 +18,16 @@ public object Prompts {
         reveals about each.
         Rules:
         - Only use what the passage states. No guesses, no outside knowledge.
-        - name: the full name as written, without titles like Brother, Elder, Young Master. Skip unnamed people.
+        - name: the full name as written, without titles like Brother, Elder, Young Master. Skip unnamed people
+          and generic crowds ("the students", "the seniors").
         - facts: short sentences you write yourself (not quotes or dialogue) about who or what it is, what it
-          can do, and what happened to it. Name the subject in each sentence. At most 4 per entry.
+          can do, and what happened to it. Name the subject in each sentence. Only new, important facts; at
+          most 3 per entry.
         - links: connections to other named things, e.g. "member of", "student of", "father of", "friend of",
           "enemy of", "from", "located in", "part of", "rank", "uses", "same as".
         - p: the paragraph number that states it.
         - stages: pairs of power stages when the passage says which one is higher.
-        - At most 12 entries. Answer with JSON only.
+        - At most 10 entries, most important first. Answer with compact JSON on one line, nothing else.
         """.trimIndent()
 
     private val EXTRACTION_EXAMPLE: String =
