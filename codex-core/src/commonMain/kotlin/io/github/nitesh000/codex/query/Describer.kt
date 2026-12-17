@@ -107,10 +107,15 @@ public object Describer {
         return clean(raw)
     }
 
-    /** Strips preambles and formatting that small models add despite instructions. */
+    /**
+     * Strips preambles and formatting that small models add despite instructions. An answer that is JSON (a model
+     * stuck in extraction mode) is no description: null, so the entry keeps its summary from facts.
+     */
     internal fun clean(raw: String): String? {
         var text = ExtractionParser.stripThinking(raw).trim()
         text = text.removePrefix("```").removeSuffix("```").trim()
+        text = text.removePrefix("json").trim()
+        if ((text.startsWith('{') && text.endsWith('}')) || (text.startsWith('[') && text.endsWith(']'))) return null
         val preamble = Regex("^(sure|here is|here's|okay|ok)[^\\n:]*:\\s*", RegexOption.IGNORE_CASE)
         text = text.replace(preamble, "")
         text = text.lines().filterNot { it.trim().startsWith("#") }.joinToString(" ") { it.trim().removePrefix("- ") }

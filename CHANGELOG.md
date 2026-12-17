@@ -24,6 +24,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Extraction prompt v3: compact one-line JSON, at most 10 entries and 3 facts each, no generic crowds.
   About a third fewer tokens per answer, which is most of the time on a phone CPU.
 
+### Fixed
+
+- A description that comes back as JSON (a model still answering in extraction format) is dropped, so the entry
+  keeps its summary from facts instead of showing raw JSON.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
