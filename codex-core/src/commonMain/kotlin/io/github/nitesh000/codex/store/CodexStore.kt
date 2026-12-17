@@ -87,6 +87,16 @@ public interface CodexStore {
         description: StoredDescription,
     )
 
+    /**
+     * Forgets every stored description of [entityId], so the next one is written from its facts afresh rather
+     * than grown from an old text. Called after an entry is corrected. Stores that keep descriptions should
+     * override it; the default keeps them, and a newer description still takes their place from its position on.
+     */
+    public suspend fun deleteDescriptions(
+        bookId: String,
+        entityId: String,
+    ) {}
+
     /** Removes everything stored for a book. */
     public suspend fun clear(bookId: String)
 }

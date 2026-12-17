@@ -5,6 +5,20 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Codex.refine(source, entityId, at, request)`: reads everything about one entry again and rewrites it, for
+  when an entry came out wrong or thin. It gathers the paragraphs that name the entry in the chapters it has
+  notes from (never past the reader), shows them to the model with the entry's notes so far and what the reader
+  says is wrong or missing, and replaces the entry's notes in those chapters with the answer, through the usual
+  ingestion and its spoiler rules. Notes past the reader and in chapters that don't fit in the requests allowed
+  are kept. The description is then written afresh. An answer that can't be read changes nothing. Progress comes
+  as `RefineEvent`s; `RefineResult` says which chapters were rewritten.
+- `Prompts.refine` and `ExtractionParser.parseRefinement`, which reads passage labels like `"12:4"`.
+- `CodexStore.deleteDescriptions(bookId, entityId)`, with a default that keeps them, so a corrected entry's
+  description starts again rather than growing from the old text.
+- `Prompts.description` takes an optional request from the reader.
+
 ### Changed
 
 - Extraction prompt v3: compact one-line JSON, at most 10 entries and 3 facts each, no generic crowds.

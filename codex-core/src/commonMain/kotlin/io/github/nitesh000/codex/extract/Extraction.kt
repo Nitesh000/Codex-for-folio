@@ -37,3 +37,21 @@ public data class ExtractedPowerSystem(
     val stages: List<String>,
     val paragraph: Int?,
 )
+
+/**
+ * What the model wrote when asked to correct one entry ([io.github.nitesh000.codex.Codex.refine]): a fresh set of
+ * facts and links, each citing the passage (chapter and paragraph) it comes from.
+ *
+ * @property facts its [ExtractedFact.paragraph] is unused; [RefinedFact.position] holds the cited passage.
+ */
+public data class Refinement(
+    val type: String?,
+    val category: String?,
+    val facts: List<RefinedFact>,
+)
+
+/** A fact or link from a [Refinement]. [position] is `null` when the model cited no usable passage. */
+public data class RefinedFact(
+    val position: io.github.nitesh000.codex.model.Position?,
+    val fact: ExtractedFact,
+)

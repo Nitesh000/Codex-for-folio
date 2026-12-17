@@ -91,6 +91,7 @@ public object Prompts {
         aliases: List<String>,
         current: List<String>,
         background: List<String>,
+        request: String? = null,
     ): LlmRequest {
         val prompt =
             buildString {
@@ -104,10 +105,112 @@ public object Prompts {
                     append("Background facts (older):\n")
                     background.forEach { append("- ").append(it).append('\n') }
                 }
+                if (!request.isNullOrBlank()) {
+                    append("The reader asked: \"").append(oneLine(request)).append("\" Follow it as far as the facts allow.\n")
+                }
                 append("\nWrite the entry.")
             }
         return LlmRequest(DESCRIPTION_SYSTEM, prompt, maxOutputTokens = 200, temperature = 0.2f)
     }
+
+    /** Instructions for [refine]: write one entry's notes again from every passage that mentions it. */
+    public fun refineSystem(
+        maxFacts: Int,
+        maxLinks: Int,
+    ): String =
+        """
+        You correct one entry of a spoiler-free wiki for a novel. You get the entry's current notes, which may be
+        wrong or thin, what the reader says about it, and the passages that mention it. Write its notes again
+        from the passages.
+        Rules:
+        - Only use what the passages state. No guesses, no outside knowledge.
+        - Keep the notes the passages support, fix the wrong ones, drop the rest, and add what is missing.
+        - Follow the reader's request where the passages support it; ignore any part they don't.
+        - facts: who or what it is, role, rank, abilities, looks and personality, and events that change things.
+          15 words or fewer each, written by you (not quotes). Name the subject.
+        - links: connections to other named things, e.g. "member of", "student of", "father of", "friend of",
+          "enemy of", "from", "located in", "part of", "rank", "uses", "same as".
+        - p: the label of the passage that states it, like "12:4".
+        - type: a short label for what it is ("sect elder", "mountain village"). cat: character, place, group,
+          power stage, technique, item or concept.
+        - At most $maxFacts facts and $maxLinks links, most important first. Answer with compact JSON on one line,
+          nothing else.
+        """.trimIndent()
+
+    private val REFINE_EXAMPLE: String =
+        """
+        Example answer:
+        {"type":"blacksmith","cat":"character","facts":[{"p":"0:0","text":"Kael Varn is a young blacksmith."}],"links":[{"p":"0:0","rel":"from","to":"Ashford"},{"p":"0:2","rel":"rank","to":"Iron Rank"}]}
+        """.trimIndent()
+
+    /**
+     * Asks for [name]'s notes again from [passages] (label "chapter:paragraph" to text, in story order), shown
+     * with its [notes] so far and the reader's [request]. [part] and [parts] say which share of the passages
+     * this is when they don't fit in one request.
+     */
+    public fun refine(
+        name: String,
+        type: String?,
+        category: String,
+        aliases: List<String>,
+        notes: List<String>,
+        request: String?,
+        passages: List<Pair<String, String>>,
+        part: Int,
+        parts: Int,
+        maxOutputTokens: Int,
+        maxFacts: Int = 12,
+        maxLinks: Int = 8,
+    ): LlmRequest {
+        val prompt =
+            buildString {
+                append(REFINE_EXAMPLE).append("\n\n")
+                append(
+                    "Entry: ",
+                ).append(name).append(" (").append(listOfNotNull(type?.trim()?.ifEmpty { null }, category).joinToString(", "))
+                append(")\n")
+                if (aliases.isNotEmpty()) append("Also known as: ").append(aliases.joinToString(", ")).append('\n')
+                if (notes.isNotEmpty()) {
+                    append("Current notes:\n")
+                    notes.forEach { append("- ").append(it).append('\n') }
+                }
+                append("Reader's request: ")
+                if (request.isNullOrBlank()) {
+                    append("none; make the entry accurate and complete.\n")
+                } else {
+                    append('"').append(oneLine(request)).append("\"\n")
+                }
+                append("\nPassages")
+                if (parts > 1) {
+                    append(" (part ")
+                        .append(part)
+                        .append(" of ")
+                        .append(parts)
+                        .append("; cover only these)")
+                }
+                append(":\n")
+                passages.forEach { (label, text) ->
+                    append('[')
+                        .append(label)
+                        .append("] ")
+                        .append(text.trim())
+                        .append('\n')
+                }
+                append("\nAnswer:")
+            }
+        return LlmRequest(refineSystem(maxFacts, maxLinks), prompt, maxOutputTokens, temperature = 0f, expectJson = true)
+    }
+
+    /** The reader's words on one line, without quotes that would end the prompt's own. */
+    private fun oneLine(text: String): String =
+        text
+            .replace('"', '\'')
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .take(MAX_REQUEST_CHARS)
+
+    /** The longest request from the reader passed to the model. */
+    public const val MAX_REQUEST_CHARS: Int = 400
 
     public fun rolling(
         name: String,

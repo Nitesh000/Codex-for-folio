@@ -62,6 +62,9 @@ val entry = codex.entry(book.bookId, "lin-feng", Position(201, 40))   // facts, 
 val text  = codex.describe(book.bookId, "lin-feng", Position(201, 40))  // one clean description
 val wiki  = codex.index(book.bookId, Position(201, 40))     // characters, world tree, power systems...
 val hits  = codex.lookup(book.bookId, "Lin Feng's", Position(201, 40)) // tap / selection lookup
+
+// An entry came out wrong? Read everything about it again, steered by the reader, and rewrite it.
+codex.refine(book, "lin-feng", Position(201, 40), request = "He's her brother, not her father")
 ```
 
 `LlmEngine` is one suspend function, so it can wrap llama.cpp, MediaPipe / LiteRT-LM, or an HTTP server.

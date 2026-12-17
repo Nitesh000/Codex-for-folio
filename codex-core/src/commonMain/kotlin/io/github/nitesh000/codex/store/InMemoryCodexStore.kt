@@ -123,6 +123,13 @@ public class InMemoryCodexStore : CodexStore {
             list += description
         }
 
+    override suspend fun deleteDescriptions(
+        bookId: String,
+        entityId: String,
+    ) {
+        mutex.withLock { book(bookId).descriptions.remove(entityId) }
+    }
+
     override suspend fun clear(bookId: String): Unit =
         mutex.withLock {
             books.remove(bookId)

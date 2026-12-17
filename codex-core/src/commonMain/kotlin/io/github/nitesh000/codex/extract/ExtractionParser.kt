@@ -32,6 +32,34 @@ public object ExtractionParser {
         return ExtractionResult(entities, systems)
     }
 
+    /**
+     * Reads the answer to [Prompts.refine]: `{"type":..,"cat":..,"facts":[{"p":"3:12","text":..}],"links":[..]}`.
+     * Returns `null` when there is no JSON object at all.
+     */
+    public fun parseRefinement(raw: String): Refinement? {
+        val root = parseRoot(raw) ?: return null
+        // A model that wraps it like an extraction answer: take the first entry.
+        val o = ((root.field("entities", "items") as? JsonArray)?.firstOrNull() as? JsonObject) ?: root
+        val facts =
+            (o.field("facts", "info", "details") as? JsonArray)
+                ?.mapNotNull { e -> fact(e)?.let { RefinedFact((e as? JsonObject)?.position(), it) } }
+                .orEmpty()
+        val links =
+            (o.field("links", "relations", "connections") as? JsonArray)
+                ?.mapNotNull { e -> (e as? JsonObject)?.let { j -> link(j)?.let { RefinedFact(j.position(), it) } } }
+                .orEmpty()
+        return Refinement(o.string("type", "subtype", "label"), o.string("cat", "category"), facts + links)
+    }
+
+    /** A passage label as the refine prompt writes it: "12:4" (also "12.4", "[12:4]", "ch 12 p 4"). */
+    private fun JsonObject.position(): io.github.nitesh000.codex.model.Position? {
+        val raw = string("p", "at", "passage", "paragraph") ?: return null
+        val nums = Regex("\\d+").findAll(raw).map { it.value.toIntOrNull() }.toList()
+        if (nums.size != 2 || nums.any { it == null }) return null
+        return io.github.nitesh000.codex.model
+            .Position(nums[0]!!, nums[1]!!)
+    }
+
     private fun entity(o: JsonObject): ExtractedEntity? {
         val name = o.string("name", "title") ?: return null
         val facts = (o.field("facts", "info", "details") as? JsonArray)?.mapNotNull(::fact).orEmpty()

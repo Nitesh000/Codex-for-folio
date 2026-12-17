@@ -64,6 +64,7 @@ public object Describer {
     internal fun request(
         entry: CodexEntry,
         previous: StoredDescription?,
+        readerRequest: String? = null,
     ): LlmRequest {
         val s = entry.summary
         if (previous != null) {
@@ -88,15 +89,21 @@ public object Describer {
             aliases = entry.aliases,
             current = selected.sortedBy { it.position }.map { it.text },
             background = entry.background.takeLast(MAX_BACKGROUND_FACTS).map { it.text },
+            request = readerRequest,
         )
     }
 
+    /**
+     * Writes the description. With [previous], grows it with the facts revealed since; without, starts from the
+     * facts alone, following [readerRequest] (what the reader asked for when correcting the entry) if given.
+     */
     internal suspend fun generate(
         llm: LlmEngine,
         entry: CodexEntry,
         previous: StoredDescription?,
+        readerRequest: String? = null,
     ): String? {
-        val raw = llm.complete(request(entry, previous))
+        val raw = llm.complete(request(entry, previous, readerRequest))
         return clean(raw)
     }
 

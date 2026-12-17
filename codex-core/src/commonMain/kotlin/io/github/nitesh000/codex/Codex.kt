@@ -3,15 +3,19 @@ package io.github.nitesh000.codex
 import io.github.nitesh000.codex.extract.ChapterIngestor
 import io.github.nitesh000.codex.extract.Chunk
 import io.github.nitesh000.codex.extract.Chunker
+import io.github.nitesh000.codex.extract.ExtractedEntity
+import io.github.nitesh000.codex.extract.ExtractedFact
 import io.github.nitesh000.codex.extract.ExtractionParser
 import io.github.nitesh000.codex.extract.ExtractionResult
 import io.github.nitesh000.codex.extract.Prompts
+import io.github.nitesh000.codex.extract.Refinement
 import io.github.nitesh000.codex.llm.LlmEngine
 import io.github.nitesh000.codex.llm.LlmRequest
 import io.github.nitesh000.codex.model.BookSource
 import io.github.nitesh000.codex.model.ChapterText
 import io.github.nitesh000.codex.model.Entity
 import io.github.nitesh000.codex.model.EntityCategory
+import io.github.nitesh000.codex.model.Fact
 import io.github.nitesh000.codex.model.FactKind
 import io.github.nitesh000.codex.model.Position
 import io.github.nitesh000.codex.query.CodexEntry
@@ -85,6 +89,49 @@ public data class CodexNote(
     val text: String,
     val position: Position,
 )
+
+/** Progress of [Codex.refine]. */
+public sealed interface RefineEvent {
+    /** Codex is reading a chapter for this book; the correction starts when it's done. */
+    public data object Waiting : RefineEvent
+
+    /** Finding the passages that mention the entry. */
+    public data object Gathering : RefineEvent
+
+    /** [done] of [total] model requests answered, for passages from [chapters] chapters. */
+    public data class Reading(
+        val done: Int,
+        val total: Int,
+        val chapters: Int,
+    ) : RefineEvent
+
+    /** Writing the description again from the corrected notes. */
+    public data object Describing : RefineEvent
+}
+
+/**
+ * What [Codex.refine] did.
+ *
+ * @property chapters the chapters whose notes on the entry were read again and replaced.
+ * @property skipped chapters that mention it but didn't fit in the requests allowed; their notes are as they were.
+ * @property factsBefore notes on the entry in [chapters] before; [factsAfter] after.
+ * @property description the description written from the corrected notes, or `null` if none could be written.
+ */
+public data class RefineResult(
+    val chapters: List<Int>,
+    val skipped: List<Int>,
+    val factsBefore: Int,
+    val factsAfter: Int,
+    val description: Description?,
+) {
+    /** False when nothing was changed: the model gave no usable answer, or the entry isn't mentioned anywhere read. */
+    val changed: Boolean get() = chapters.isNotEmpty()
+
+    public companion object {
+        /** Nothing to correct: the entry isn't one the reader has met. */
+        public val NONE: RefineResult = RefineResult(emptyList(), emptyList(), 0, 0, null)
+    }
+}
 
 /**
  * Codex: a spoiler-free knowledge engine for novels.
@@ -245,6 +292,262 @@ public class Codex(
         reader: Position,
         backfill: Boolean = true,
     ): List<Int> = planner.plan(reader, source.chapterCount(), store.processedChapters(source.bookId), backfill, source.firstStoryChapter())
+
+    // ---- corrections --------------------------------------------------------------------------------------
+
+    /**
+     * Reads everything about [entityId] again and rewrites its entry, as of reading position [at]: for when an
+     * entry came out wrong or thin. [request] is what the reader says is wrong or missing ("he is her brother,
+     * not her father", "say more about his sword"); it steers the model, but only what the passages state is kept.
+     *
+     * Codex gathers the paragraphs that name the entry in the chapters it already has notes from (up to [at],
+     * never past it), shows them to the model with the entry's notes so far and the request, in at most
+     * [maxPasses] requests, and replaces the entry's notes in those chapters with what comes back. Notes past
+     * [at], and notes in chapters that didn't fit, are kept as they were. The description is then written again
+     * from the corrected notes. If the model's answer can't be read, nothing is changed.
+     *
+     * Takes the book's lock, so it waits for a chapter being processed to finish ([RefineEvent.Waiting]).
+     */
+    public suspend fun refine(
+        source: BookSource,
+        entityId: String,
+        at: Position,
+        request: String? = null,
+        maxPasses: Int = 4,
+        onEvent: (RefineEvent) -> Unit = {},
+    ): RefineResult {
+        val model = checkNotNull(llm) { "Codex was created without an LlmEngine; it can only answer queries." }
+        val bookId = source.bookId
+        val lock = lockFor(bookId)
+        if (!lock.tryLock()) {
+            onEvent(RefineEvent.Waiting)
+            lock.lock()
+        }
+        try {
+            onEvent(RefineEvent.Gathering)
+            val entity = store.entity(bookId, entityId)?.takeIf { it.isVisibleAt(at) } ?: return RefineResult.NONE
+            val own = store.factsFor(bookId, entityId, at)
+            val processed = store.processedChapters(bookId)
+            val ownByChapter = own.groupBy { it.position.chapter }
+            val chapters =
+                (
+                    own.map { it.position.chapter } + store.factsPointingAt(bookId, entityId, at).map { it.position.chapter } +
+                        entity.firstAppearance.chapter
+                ).distinct()
+                    .filter { it <= at.chapter && it in processed }
+            val words = requestWords(request)
+            // What to read first when not everything fits: where the notes touch the request, where it first
+            // appears, then the newest (what it is now).
+            val order =
+                chapters.sortedWith(
+                    compareByDescending<Int> { c -> ownByChapter[c].orEmpty().count { f -> words.any { it in Names.key(f.text) } } }
+                        .thenByDescending { it == entity.firstAppearance.chapter }
+                        .thenByDescending { it },
+                )
+            val names = entity.namesAt(at).ifEmpty { listOf(entity.name) }
+            val matcher = NameMatcher(names.map { it to entityId })
+            val notes =
+                own
+                    .filter { it.kind !in REFINE_KEEP }
+                    .takeLast(MAX_REFINE_NOTES)
+                    .map { "[${it.position}] ${it.text}" }
+            val budget =
+                (config.chunkChars(model.contextTokens) - notes.sumOf { it.length + 3 } - (request?.length ?: 0) - REFINE_PROMPT_CHARS)
+                    .coerceAtLeast(MIN_REFINE_BUDGET)
+
+            // Whole chapters only: a chapter's notes are replaced only if every passage of it was read.
+            val texts = HashMap<Int, ChapterText>()
+            var accepted = emptyList<Pair<Position, String>>()
+            val covered = ArrayList<Int>()
+            val skipped = ArrayList<Int>()
+            for (c in order) {
+                currentCoroutineContext().ensureActive()
+                if (covered.size + skipped.size >= maxPasses * MAX_CHAPTERS_PER_PASS) {
+                    skipped += c
+                    continue
+                }
+                val full = source.chapter(c)
+                val text =
+                    if (c == at.chapter &&
+                        at.paragraph < full.paragraphs.size
+                    ) {
+                        full.copy(paragraphs = full.paragraphs.take(at.paragraph + 1))
+                    } else {
+                        full
+                    }
+                val passages =
+                    text.paragraphs.indices
+                        .filter { matcher.find(text.paragraphs[it]).isNotEmpty() }
+                        .map { Position(c, it) to text.paragraphs[it].trim().take(MAX_PASSAGE_CHARS) }
+                if (passages.isEmpty()) continue
+                val tentative = (accepted + passages).sortedBy { it.first }
+                if (pack(tentative, budget).size <= maxPasses) {
+                    accepted = tentative
+                    covered += c
+                    texts[c] = text
+                } else {
+                    skipped += c
+                }
+            }
+            if (covered.isEmpty()) return RefineResult(emptyList(), skipped.sorted(), 0, 0, null)
+
+            val batches = pack(accepted, budget)
+            val aliases = names.filter { Names.key(it) != Names.key(entity.name) }
+            val requests =
+                batches.mapIndexed { i, batch ->
+                    Prompts.refine(
+                        name = entity.name,
+                        type = entity.type,
+                        category =
+                            entity.category.name
+                                .lowercase()
+                                .replace('_', ' '),
+                        aliases = aliases,
+                        notes = notes,
+                        request = request,
+                        passages = batch.map { (p, t) -> p.toString() to t },
+                        part = i + 1,
+                        parts = batches.size,
+                        maxOutputTokens = config.outputTokens(model.contextTokens),
+                    )
+                }
+            var done = 0
+            onEvent(RefineEvent.Reading(0, requests.size, covered.size))
+            val answers: MutableList<Refinement?> =
+                model
+                    .completeAll(requests) { _, _ -> onEvent(RefineEvent.Reading(++done, requests.size, covered.size)) }
+                    .map { ExtractionParser.parseRefinement(it) }
+                    .toMutableList()
+            for (i in answers.indices) {
+                if (answers[i] == null && config.retryOnEmpty) {
+                    currentCoroutineContext().ensureActive()
+                    answers[i] = ExtractionParser.parseRefinement(model.complete(requests[i]))
+                }
+            }
+            // A chapter is replaced only if every request that showed it was answered.
+            val failed =
+                batches.indices
+                    .filter { answers[it] == null }
+                    .flatMap { i -> batches[i].map { it.first.chapter } }
+                    .toSet()
+            val replace = covered.filter { it !in failed }.sorted()
+            val byChapter = HashMap<Int, MutableList<ExtractedFact>>()
+            for ((i, batch) in batches.withIndex()) {
+                val answer = answers[i] ?: continue
+                val shown = batch.map { it.first }.toSet()
+                for (r in answer.facts) {
+                    // A passage that wasn't shown can't be cited; such a note goes to the last one shown (late is
+                    // harmless, early would be a spoiler).
+                    val p = r.position?.takeIf { it in shown } ?: batch.last().first
+                    if (p.chapter in replace) byChapter.getOrPut(p.chapter) { ArrayList() } += r.fact.copy(paragraph = p.paragraph)
+                }
+            }
+            if (byChapter.isEmpty()) return RefineResult(emptyList(), (skipped + covered).sorted(), 0, 0, null)
+
+            val given = answers.filterNotNull()
+            val type = given.firstNotNullOfOrNull { a -> a.type?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_TYPE_CHARS } }
+            // Only re-file it (character, place...) when the reader said something is wrong.
+            val category =
+                if (request.isNullOrBlank()) {
+                    null
+                } else {
+                    given
+                        .firstNotNullOfOrNull { a ->
+                            a.category?.takeIf {
+                                EntityCategory.parse(it) != EntityCategory.CONCEPT ||
+                                    it.trim().equals("concept", true)
+                            }
+                        }?.let(EntityCategory::parse)
+                }
+
+            fun retag(e: Entity): Entity = e.copy(type = type ?: e.type, category = category ?: e.category)
+            var before = 0
+            var after = 0
+            for (c in replace) {
+                currentCoroutineContext().ensureActive()
+                val text = texts.getValue(c)
+                val chunk = Chunk(c, 0, text.paragraphs)
+                // The ingester keeps a few notes per entity per passage; hand them over a few at a time.
+                val groups =
+                    byChapter[c].orEmpty().chunked(NOTES_PER_GROUP).map { facts ->
+                        val e =
+                            ExtractedEntity(
+                                name = entity.name,
+                                category = (category ?: entity.category).name.lowercase(),
+                                type = type ?: entity.type,
+                                aliases = emptyList(),
+                                facts = facts,
+                            )
+                        chunk to ExtractionResult(listOf(e), emptyList())
+                    }
+                val ingest = ChapterIngestor(store.entities(bookId)).ingest(text, groups)
+                val fresh = ingest.facts.filter { it.entityId == entityId && it.position <= at && it.kind !in REFINE_KEEP }
+                val old = store.factsInChapter(bookId, c, Position.endOf(c))
+                val gone = old.filter { it.entityId == entityId && it.position <= at && it.kind !in REFINE_KEEP }.map { it.id }.toSet()
+                val entities = ingest.entities.map { if (it.id == entityId) retag(it) else it }
+                val changedEntities =
+                    if (entities.any { it.id == entityId } || (type == null && category == null)) {
+                        entities
+                    } else {
+                        entities + retag(store.entity(bookId, entityId) ?: entity)
+                    }
+                store.commitChapter(bookId, c, changedEntities, (old.filter { it.id !in gone } + fresh).distinctBy(Fact::id))
+                before += gone.size
+                after += fresh.size
+            }
+
+            // The old descriptions were written from the wrong notes: start again rather than grow them.
+            onEvent(RefineEvent.Describing)
+            store.deleteDescriptions(bookId, entityId)
+            val description =
+                try {
+                    entry(bookId, entityId, at)?.let { e ->
+                        val newest = Describer.newest(e) ?: return@let null
+                        val text = Describer.generate(model, e, null, request) ?: return@let null
+                        store.putDescription(bookId, StoredDescription(entityId, newest, Describer.factsKey(e), text))
+                        Description(entityId, text, DescriptionSource.GENERATED)
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // The notes are corrected either way; the description gets written the next time it's opened.
+                    null
+                }
+            return RefineResult(replace, (skipped + covered.filter { it !in replace }).sorted(), before, after, description)
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    /** Splits [passages] (in story order) into requests of at most [budget] characters of text each. */
+    private fun pack(
+        passages: List<Pair<Position, String>>,
+        budget: Int,
+    ): List<List<Pair<Position, String>>> {
+        val out = ArrayList<List<Pair<Position, String>>>()
+        var current = ArrayList<Pair<Position, String>>()
+        var size = 0
+        for (p in passages) {
+            val cost = p.second.length + PASSAGE_LABEL_CHARS
+            if (current.isNotEmpty() && size + cost > budget) {
+                out += current
+                current = ArrayList()
+                size = 0
+            }
+            current += p
+            size += cost
+        }
+        if (current.isNotEmpty()) out += current
+        return out
+    }
+
+    /** The words of the reader's request worth matching against notes ("brother", "sword"), lowercased. */
+    private fun requestWords(request: String?): List<String> =
+        Names
+            .key(request.orEmpty())
+            .split(' ')
+            .filter { it.length >= 4 && it !in REQUEST_STOP_WORDS }
+            .distinct()
 
     // ---- queries ------------------------------------------------------------------------------------------
 
@@ -474,5 +777,65 @@ public class Codex(
     private companion object {
         const val MAX_BACKLINKS = 60
         const val MAX_PLACE_DEPTH = 12
+
+        /** Notes on an entry that a correction leaves alone: identity reveals and power-stage order. */
+        val REFINE_KEEP = setOf(FactKind.IDENTITY, FactKind.STAGE_ORDER)
+        const val MAX_REFINE_NOTES = 20
+        const val MAX_PASSAGE_CHARS = 1200
+        const val PASSAGE_LABEL_CHARS = 10
+        const val MAX_TYPE_CHARS = 40
+        const val NOTES_PER_GROUP = 6
+
+        /** Instructions and example of the refine prompt, beyond what [CodexConfig.chunkChars] already leaves. */
+        const val REFINE_PROMPT_CHARS = 800
+        const val MIN_REFINE_BUDGET = 1500
+
+        /** Chapters looked at per request allowed, so a main character in a long book doesn't load them all. */
+        const val MAX_CHAPTERS_PER_PASS = 12
+        val REQUEST_STOP_WORDS =
+            setOf(
+                "this",
+                "that",
+                "with",
+                "from",
+                "they",
+                "them",
+                "their",
+                "there",
+                "what",
+                "when",
+                "where",
+                "which",
+                "about",
+                "should",
+                "would",
+                "could",
+                "isnt",
+                "wasnt",
+                "dont",
+                "doesnt",
+                "have",
+                "been",
+                "were",
+                "also",
+                "more",
+                "less",
+                "just",
+                "only",
+                "into",
+                "than",
+                "then",
+                "make",
+                "says",
+                "said",
+                "wrong",
+                "missing",
+                "entry",
+                "page",
+                "description",
+                "please",
+                "actually",
+                "really",
+            )
     }
 }
